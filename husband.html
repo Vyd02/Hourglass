@@ -670,8 +670,38 @@ input[type=search]{-webkit-appearance:none;appearance:none}
 .consist b.ct{font-size:16px}.consist p{margin:0;font-size:14px;line-height:1.45}
 .cDots{display:flex;gap:8px}.cDots i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);border:1px solid var(--line);font-style:normal;font-size:15px}
 .cDots i.on{background:var(--mint);border-color:var(--mint);color:var(--bg);animation:pop .4s}
+
+:root{--bg:#17131d;--surface:#231e2b;--surface2:#302638;--line:#403448;--fg:#fff5f7;--muted:#c6b5c7;--pink:#e78eae;--peach:#f5bd9e;--display:var(--body)}
+body{font-size:15px;padding-inline:18px}.blob{opacity:.12;animation:none}.wrap{max-width:520px}header{padding-block:16px}.view.on{gap:14px}.card{border-radius:24px;padding:20px;box-shadow:0 8px 28px #00000012}.eyebrow{letter-spacing:.15em;font-size:10px}.studio-intro{padding:14px 3px 2px}.studio-intro h2{font-size:34px;font-weight:700;letter-spacing:-1.6px}.studio-intro p{margin:5px 0;color:var(--muted)}.studio-kicker{color:var(--peach);font-size:10px;letter-spacing:3px;font-weight:700}.today{background:linear-gradient(145deg,var(--surface2),var(--surface));border-color:color-mix(in srgb,var(--pink) 30%,var(--line));padding:22px}.tdTop h2{font-size:26px;letter-spacing:-.7px}.btn{background:var(--pink);color:var(--onAccent,#251321);box-shadow:none;border-radius:15px;min-height:48px}.btn.ghost{color:var(--fg)}.chip.on{color:var(--onAccent,#251321)}.chip{border-radius:12px}.dock{padding:7px;box-shadow:0 12px 40px #0005}.dock button.on{background:var(--pink);color:var(--onAccent,#251321)}.dock button.on svg{stroke:currentColor;transform:none}.dock button{min-height:48px}.consist{border-color:var(--line)!important}.studio-feedback{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px}.studio-feedback .row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.studio-feedback button{font-size:12px;padding:10px 3px;border-radius:10px;border:1px solid var(--line);background:var(--surface2)}.studio-feedback button[aria-pressed=true]{background:var(--pink);color:var(--onAccent,#251321)}.studio-note{font-size:12px;color:var(--muted);margin:0}.studio-mini summary{cursor:pointer;font-weight:700}.ex h3{font-size:22px;letter-spacing:-.5px}.set{border-radius:14px}.figwrap{border-radius:20px}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Motion edition: theme-aware, compositor-friendly effects */
+body,.card,.btn,.dock,.dock button,.chip{transition:background-color .45s,color .45s,border-color .45s,box-shadow .45s}
+.btn,.dock button,.thI{transition:transform .2s,background-color .45s,color .45s,border-color .45s}
+.btn:active,.dock button:active,.thI:active{transform:scale(.96)}
+.blob{animation:drift 18s ease-in-out infinite alternate}
+.studio-intro{animation:motionEnter .65s both}.view.on>.card{animation:motionEnter .42s both}
+@keyframes motionEnter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes motionFloat{50%{transform:translateY(-5px)}}
+@keyframes motionGlow{50%{filter:drop-shadow(0 0 12px var(--pink))}}
+@keyframes motionSweep{from{transform:translateX(-180%) skewX(-20deg)}to{transform:translateX(450%) skewX(-20deg)}}
+.today .btn:not(.ghost){position:relative;overflow:hidden}.today .btn:not(.ghost)::after{content:'';position:absolute;inset:0 auto 0 0;width:30%;background:linear-gradient(90deg,transparent,#ffffff35,transparent);pointer-events:none;animation:motionSweep 5s infinite}
+#avatar{animation:motionFloat 4s ease-in-out infinite}#avatar.jelly{animation:jelly .5s}
+.ovc .big{animation:motionFloat 2s ease-in-out infinite,motionGlow 2s ease-in-out infinite}
+.xpbar i{transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.motion-spark{position:fixed;z-index:100;pointer-events:none;color:var(--gold);font-size:16px;animation:motionSpark .7s ease-in forwards}
+@keyframes motionSpark{to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+#tLeft{display:grid;place-items:center;min-width:58px;min-height:58px;border-radius:50%;background:radial-gradient(circle,var(--surface) 59%,transparent 61%),conic-gradient(var(--pink) var(--rest,100%),var(--line) 0);font-variant-numeric:tabular-nums}
+#motionMode{background:var(--surface2);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:8px}
+body[data-motion="gentle"] .blob,body[data-motion="gentle"] .today .btn::after,body[data-motion="gentle"] #avatar,body[data-motion="gentle"] .ovc .big{animation:none}
+body[data-motion="gentle"] .tfx .p:nth-of-type(n+9){display:none}
+body[data-motion="off"] .tfx .p,body[data-motion="off"] .motion-spark{display:none}
+body[data-motion="off"] .blob,body[data-motion="off"] .today .btn::after,body[data-motion="off"] #avatar,body[data-motion="off"] .ovc .big,body[data-motion="off"] .studio-intro,body[data-motion="off"] .view.on>.card{animation:none}
+body[data-motion="off"] *{transition-duration:0s!important}
+@media(prefers-reduced-motion:reduce){.tfx .p,.motion-spark{display:none!important}}
 </style>
-</head><body>
+<style>
+#hus.companion{background:var(--bg)}#hus.companion .pTop{background:var(--surface);border-bottom:1px solid var(--line)}#hus.companion .wrapin{max-width:720px;margin:auto;display:grid;gap:14px;padding:16px}#hus.companion .hc{border-radius:22px;padding:18px;background:var(--surface);border:1px solid var(--line);box-shadow:0 8px 24px #00000012}#hus.companion .hHero{background:linear-gradient(135deg,var(--surface2),var(--surface));position:relative;overflow:hidden}#hus.companion .hHero h2{font-size:30px;margin:12px 0}#hus.companion .hGrid3{gap:8px}#hus.companion .hGrid3 .hc{padding:12px 6px}#hus.companion .hGrid3 b{font-size:19px}.companion-nav{display:flex;gap:6px;overflow:auto;position:sticky;top:0;z-index:4;background:var(--bg);padding:8px 0}.companion-nav button,.companion select{border:1px solid var(--line);background:var(--surface2);color:var(--fg);border-radius:12px;padding:10px;font:inherit;white-space:nowrap}.companion-nav button[aria-pressed=true]{background:var(--pink);color:var(--onAccent,#171717)}.companion .hBar i,.companion .yearbar i{animation:compFill .8s ease-out;transform-origin:left}.companion .hc{animation:motionEnter .35s both}.companion .hHero:after{content:'✦';position:absolute;right:20px;top:18px;color:var(--pink);font-size:28px;animation:motionFloat 3s infinite}.companion textarea{width:100%;box-sizing:border-box;margin:8px 0}.companion [hidden]{display:none!important}.companion .hReport{display:flex;gap:8px;align-items:end;height:80px;margin:12px 0}.companion .hReport div{flex:1;text-align:center;font-size:11px}.companion .hReport i{display:block;background:var(--pink);border-radius:8px 8px 2px 2px;animation:compFill .7s both;transform-origin:bottom;margin-bottom:4px}@keyframes compFill{from{transform:scale(.02)}to{transform:scale(1)}}@media(prefers-reduced-motion:reduce){#hus.companion * ,#hus.companion *:after{animation:none!important}}body[data-motion=off] #hus.companion *,body[data-motion=off] #hus.companion *:after{animation:none!important}
+</style></head><body>
 <script>window.HUSBAND_ONLY=1</script>
 <div class="blob b1"></div><div class="blob b2"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4f8b"/><stop offset="1" stop-color="#ffd166"/></linearGradient><radialGradient id="peachG" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#ffc2a1"/><stop offset=".6" stop-color="#ff8f6b"/><stop offset="1" stop-color="#ff4f8b"/></radialGradient></defs></svg>
@@ -687,8 +717,7 @@ input[type=search]{-webkit-appearance:none;appearance:none}
 
 <!-- TRAIN -->
 <section class="view on" id="v-today">
-  <div class="card motive" id="motive"></div>
-  <div class="card consist" id="consist"></div>
+  <div class="studio-intro"><div class="studio-kicker">HOURGLASS / STUDIO</div><h2>Your time to grow.</h2><p>Build strength, one session at a time.</p></div>
   <div class="card install" id="installCard" hidden>
     <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>📲 Install Hourglass as an app</b><button class="x" id="installX" aria-label="Hide">×</button></div>
     <ol><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (square with an arrow).</li><li>Scroll down, tap <b>Add to Home Screen</b>.</li><li>Name it <b>Hourglass</b>, tap <b>Add</b>.</li></ol>
@@ -703,6 +732,8 @@ input[type=search]{-webkit-appearance:none;appearance:none}
     <button class="btn wide" id="startBtn">Start workout</button>
     <button class="linkbtn" id="unfinishBtn" hidden style="justify-self:center">Mark as not done</button>
   </div>
+  <details class="card studio-mini"><summary>Short on time? · Mini session</summary><p>Try the first two exercises with 1–2 comfortable sets each. Warm up first. Your sets stay saved when you leave. Partial sessions do not count as full workouts.</p><button class="btn ghost wide" id="miniStart">Open workout</button></details>
+  <div class="card consist" id="consist"></div><div class="card motive" id="motive"></div>
   <details class="card pray" id="prayCard"><summary><span>🙏 Pray before you train</span></summary><p id="prayTxt"></p><button class="btn ghost wide" id="amenBtn">Amen 🙏</button></details>
   <div class="card quests"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><div class="eyebrow">Workout-day quests</div><small class="muted" id="chestTxt"></small></div><button class="chest" id="chest" aria-label="Open reward chest">🎁</button></div><div id="qlist"></div></div>
   <div class="card stretchCard" id="stretchCard"></div>
@@ -828,6 +859,7 @@ input[type=search]{-webkit-appearance:none;appearance:none}
   </div>
   <div class="card" style="display:grid;gap:10px">
     <div class="eyebrow">Settings & backup</div>
+    <div class="row" style="justify-content:space-between"><label for="motionMode">Decorative animations</label><select id="motionMode"><option value="full">Full</option><option value="gentle">Gentle</option><option value="off">Off</option></select></div>
     <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span>Sound effects</span><button class="sbtn" id="sndBtn" aria-label="Toggle sound">🔊</button></div>
     <div class="muted" style="font-size:13.5px" id="syncState">Progress is saved inside the app on this phone. Copy a backup code every few weeks and keep it in Notes.</div>
     <div class="row"><button class="btn ghost" id="bkCopy">Copy backup code</button><button class="btn ghost" id="bkShow">Restore from code</button></div>
@@ -974,6 +1006,7 @@ function renderToday(){
       <details class="how"><summary>How to do it</summary><ol>${e.steps.map(x=>`<li>${x}</li>`).join('')}</ol><p class="avoid"><b>Avoid:</b> ${e.avoid}</p></details>
       <a class="vid" href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.yt)}" target="_blank" rel="noopener noreferrer"><span>▶</span> Watch a video demo</a>
       <div class="sets">${Array.from({length:n},(_,j)=>`<button class="set ${j<got?'on':''}" data-e="${i}" data-s="${j}" aria-label="Set ${j+1}">${j+1}</button>`).join('')}</div></div>`}).join('');
+  $$('#exList .ex').forEach((card,k)=>{const {i}=activeEx()[k];const key=sid()+'-'+i;const prev=(S.effort||{})[key];const prior=Object.entries(S.effort||{}).filter(([id])=>id.endsWith('d'+S.day+'-'+i)&&id!==key&&parseInt(id.slice(1))<S.week).sort((a,b)=>parseInt(b[0].slice(1))-parseInt(a[0].slice(1)))[0];const advice=prior?({easy:'If form is steady, try a small resistance increase.',right:'Keep the same resistance and controlled form.',hard:'Reduce resistance or reps, and rest longer if needed.'}[prior[1]]||''):'';card.insertAdjacentHTML('beforeend',`<div class="studio-feedback"><b>How did this feel?</b><div class="row">${[['easy','Too easy'],['right','Just right'],['hard','Too hard']].map(([v,t])=>`<button data-effort="${v}" data-effort-key="${key}" aria-pressed="${prev===v}">${t}</button>`).join('')}</div><p class="studio-note">${advice||'Your feedback helps guide your next session.'}</p></div>`)});
   buildFigs();
   updRing();
   $('#finishBtn').textContent=S.done.includes(sid())?'Workout done ✓':'Finish workout';{const lf=S.doneDates[S.doneDates.length-1],ub=$('#unfinishBtn');ub.hidden=!(lf&&lf.d===today()&&S.done.includes(lf.id));if(!ub.hidden){const w=+lf.id.slice(1,lf.id.indexOf('d')),d=+lf.id.slice(lf.id.indexOf('d')+1);ub.textContent=`Mark Week ${w} · Day ${DAYS[d].k} as not done`}}
@@ -992,13 +1025,13 @@ function renderConsist(){const el=$('#consist');if(!el)return;const n=wkWorkouts
   else if(n>=3){title=`✓ ${n} workouts this week. On track`;msg=`This is exactly how glutes grow. Keep every week like this one.`}
   else if(left>=daysLeft&&daysLeft<=3){cls='bad';title=`⚠️ ${left} more this week to stay on track`;msg=`Only ${daysLeft} day${daysLeft>1?'s':''} left this week. Skipped weeks stall your growth. Train today.`}
   else if(g!==null&&g>=3){cls='warn';title=`${g} days since your last workout`;msg=`Don't let it slide. Every skipped workout pushes your results back. Today is a training day.`}
-  else{cls=n?'ok':'warn';title=`${n} of 3 workouts this week`;msg=`3 every week, no skipped weeks. That is what builds the shape. Skipping is the #1 thing that stalls it.`}
+  else{cls=n?'ok':'warn';title=`${n} of 3 workouts this week`;msg=`Aim for three sessions when life allows. Every session is progress.`}
   el.className='card consist '+cls;
   el.innerHTML=`<b class="ct">${title}</b><div class="cDots">${[0,1,2].map(k=>`<i class="${k<n?'on':''}">${k<n?'✓':'🍑'}</i>`).join('')}${n>3?`<i class="on">+${n-3}</i>`:''}</div><p>${msg}</p>`}
 function gapNag(){if(window.HUSBAND_ONLY)return;const g=gapDays();if(g===null||g<4||S.gapNag===today())return;S.gapNag=today();save();
-  enqueue(ov=>{ov.innerHTML=`<div class="ovc"><span class="big">🍑</span><div class="eyebrow" style="color:#ff5a6e">${g} days off</div><h2>Skipping stalls your glutes</h2>
-   <p class="muted">Muscle only grows when you train it every week. Take a week off and growth stops. Take a few weeks off and you start losing what you built. The fastest results come from never missing a week.</p>
-   <p class="gold">3 workouts a week. Start one today.</p><button class="btn wide" data-close id="nagGo">Start today's workout</button></div>`;
+  enqueue(ov=>{ov.innerHTML=`<div class="ovc"><span class="big">🍑</span><div class="eyebrow" style="color:#ff5a6e">${g} days off</div><h2>Ready to get moving again?</h2>
+   <p class="muted">Taking time off is normal. Return gently when you feel ready.</p>
+   <p class="gold">Recovery matters as much as consistency.</p><button class="btn wide" data-close id="nagGo">Start today's workout</button></div>`;
    setTimeout(()=>{const b=document.getElementById('nagGo');if(b)b.addEventListener('click',()=>setTimeout(()=>{if(!S.done.includes(sid()))openPlayer()},350))},0)})}
 
 function renderExPrev(){const s=seasonOf(S.week),st=S.sets[sid()]||{},L=activeEx();let tot=0,got=0,secs=0;
@@ -1007,9 +1040,9 @@ function renderExPrev(){const s=seasonOf(S.week),st=S.sets[sid()]||{},L=activeEx
   const done=S.done.includes(sid()),mins=Math.max(10,Math.round(secs/300)*5);
   $('#startBtn').innerHTML=done?'Workout done ✓<small>Tap to review</small>':got?`Continue workout<small>${got} of ${tot} sets done</small>`:`Start workout<small>About ${mins} minutes · ${L.length} exercises</small>`;
   $('#startBtn').classList.toggle('done',done)}
-function openPlayer(){const st=S.sets[sid()]||{},L=activeEx();const k=L.findIndex(({e,i})=>(st[i]||0)<setsFor(e,S.week));pIdx=k<0?0:k;
+function openPlayer(){setTimeout(()=>livePush(true),0);const st=S.sets[sid()]||{},L=activeEx();const k=L.findIndex(({e,i})=>(st[i]||0)<setsFor(e,S.week));pIdx=k<0?0:k;
   $('#player').hidden=false;document.body.classList.add('noscroll');renderToday();showEx(pIdx);sfx('pop')}
-function closePlayer(){$('#player').hidden=true;document.body.classList.remove('noscroll');stopTimer();renderToday();flushOv()}
+function closePlayer(){setTimeout(()=>livePush(true),0);$('#player').hidden=true;document.body.classList.remove('noscroll');stopTimer();renderToday();flushOv()}
 function showEx(k){const cards=$$('#exList .ex');if(!cards.length)return;pIdx=Math.max(0,Math.min(cards.length-1,k));cards.forEach((c,j)=>c.classList.toggle('cur',j===pIdx));$('#pBody').scrollTop=0;playerSync()}
 function playerSync(){if(!playerOpen())return;const L=activeEx(),st=S.sets[sid()]||{};let tot=0,got=0;L.forEach(({e,i})=>{const n=setsFor(e,S.week);tot+=n;got+=Math.min(st[i]||0,n)});
   $('#pCount').textContent=`Exercise ${pIdx+1} of ${L.length}`;$('#pSub').textContent=`Week ${S.week} · Day ${DAYS[S.day].k} · ${DAYS[S.day].t}`;
@@ -1065,11 +1098,11 @@ function renderLessonPing(){
 }
 
 // ===== Timer
-let tLeft=0,tInt=null;
-function startTimer(sec){tLeft=sec;$('#timer').classList.add('show');tick();clearInterval(tInt);tInt=setInterval(()=>{tLeft--;tick();if(tLeft<=0){stopTimer();toast('Next set. Go!');sfx('ding');buzz([200,100,200])}},1000)}
-function tick(){$('#tLeft').textContent=`${Math.floor(tLeft/60)}:${String(tLeft%60).padStart(2,'0')}`}
+let tLeft=0,tInt=null,tTotal=1;
+function startTimer(sec){tTotal=Math.max(1,sec);tLeft=sec;$('#timer').classList.add('show');tick();clearInterval(tInt);tInt=setInterval(()=>{tLeft--;tick();if(tLeft<=0){stopTimer();toast('Next set. Go!');sfx('ding');buzz([200,100,200])}},1000)}
+function tick(){$('#tLeft').style.setProperty('--rest',Math.max(0,Math.min(100,tLeft/tTotal*100))+'%');$('#tLeft').textContent=`${Math.floor(tLeft/60)}:${String(tLeft%60).padStart(2,'0')}`}
 function stopTimer(){clearInterval(tInt);$('#timer').classList.remove('show')}
-$('#tAdd').onclick=()=>{tLeft+=30;tick()};$('#tSkip').onclick=stopTimer;
+$('#tAdd').onclick=()=>{tLeft+=30;tTotal=Math.max(tTotal,tLeft);tick()};$('#tSkip').onclick=stopTimer;
 
 // ===== Year plan
 function renderPlan(){
@@ -1096,10 +1129,10 @@ function calcFuel(persist){
   const F=S.fuel;
   F.w=+$('#fWeight').value||150;F.h=+$('#fHeight').value||64;F.a=+$('#fAge').value||25;F.act=$('#fAct').value;F.bf=$('#fBF').checked;
   const kg=F.w*0.4536,cm=F.h*2.54,bmr=10*kg+6.25*cm-5*F.a-161,tdee=bmr*(+F.act)+(F.bf?450:0);
-  const adj={lean:F.bf?-250:-400,recomp:0,build:250}[F.g];
+  const adj={lean:F.bf?0:-400,recomp:0,build:250}[F.g];
   let kcal=Math.round((tdee+adj)/10)*10;
   let note={lean:'Gentle deficit: about 0.5–1 lb a week while keeping strength.',recomp:'Maintenance: lose fat and add glute muscle slowly at the same time.',build:'Small surplus: fastest glute growth. The waist may hold steady for a while.'}[F.g];
-  if(F.bf){kcal=Math.max(kcal,1800);note+=' Breastfeeding: kept at 1,800 or higher to protect milk supply.'}
+  if(F.bf){kcal=Math.max(kcal,1800);note='Breastfeeding: rough energy estimate, not a prescription. Needs vary. Discuss intentional weight loss with a clinician or dietitian; no calorie floor guarantees milk supply.'}
   const p=Math.round(F.w*1),f=Math.round(kcal*0.27/9),c=Math.max(0,Math.round((kcal-p*4-f*9)/4));
   animNum($('#kcal'),kcal,'');$('#kcalNote').textContent=note+` Maintenance is about ${Math.round(tdee).toLocaleString()} kcal.`;
   const tot=p*4+c*4+f*9;
@@ -1172,6 +1205,8 @@ const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))),dec=t=>JSON.p
 $('#bkCopy').onclick=()=>{const code=enc(S);navigator.clipboard.writeText(code).then(()=>toast('Backup code copied 📋')).catch(()=>{$('#bkBox').hidden=false;$('#bkText').value=code;$('#bkText').select();toast('Select and copy the code')})};
 $('#amenBtn').onclick=e=>{$('#prayCard').open=false;if(!S.daily.prayed){S.daily.prayed=1;gainXP(20,e)}toast('Amen 🙏 Let\'s go');sfx('ding')};
 $('#snackUndo').onclick=doUndo;
+$('#miniStart').onclick=openPlayer;
+$('#exList').addEventListener('click',ev=>{const b=ev.target.closest('[data-effort]');if(!b)return;S.effort=S.effort||{};S.effort[b.dataset.effortKey]=b.dataset.effort;b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));save();toast('Feedback saved');});
 $('#startBtn').onclick=openPlayer;$('#pClose').onclick=closePlayer;$('#pPrev').onclick=()=>{showEx(pIdx-1);sfx('pop')};
 $('#pNext').onclick=()=>{const L=activeEx();if(pIdx<L.length-1){showEx(pIdx+1);sfx('pop');return}if(S.done.includes(sid())){closePlayer();return}const b=S.done.length;$('#finishBtn').click();if(S.done.length>b)closePlayer()};
 window.hgBack=()=>{const o=$('#ov');if(o&&!o.hidden){nextOv();return 1}if(typeof stretchOpen==='function'&&stretchOpen()){closeStretch();return 1}if(playerOpen()){closePlayer();return 1}if(!$('#hus').hidden){closeHus();return 1}return 0};document.addEventListener('pointerdown',e=>{if(e.target.closest('#snackUndo'))pendSnap=null},true);
@@ -1238,13 +1273,14 @@ $$('.dock button').forEach(b=>b.onclick=()=>{
   window.scrollTo({top:0,behavior:'smooth'});sfx('pop');flushOv();
 });
 let tT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),2000)}
-function confetti(){return;
+let motionConfetti=0;
+function confetti(){if(!motionAllowed()||document.body.dataset.motion!=="full")return;cancelAnimationFrame(motionConfetti);
   const c=$('#confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
   const cols=['#ff4f8b','#ff8f6b','#ffd166','#5ee6b5','#fbeff4'];
-  const P=Array.from({length:120},()=>({x:c.width/2,y:c.height*.4,vx:(Math.random()-.5)*14,vy:Math.random()*-14-4,s:Math.random()*7+4,r:Math.random()*6,c:cols[Math.random()*5|0],pe:Math.random()<.15}));
+  const P=Array.from({length:64},()=>({x:c.width/2,y:c.height*.4,vx:(Math.random()-.5)*14,vy:Math.random()*-14-4,s:Math.random()*7+4,r:Math.random()*6,c:cols[Math.random()*5|0],pe:Math.random()<.15}));
   let f=0;(function a(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.vy+=.45;p.x+=p.vx;p.y+=p.vy;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);
     if(p.pe){x.font=`${p.s*3}px serif`;x.fillText('🍑',0,0)}else{x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2)}x.restore()});
-    if(++f<110)requestAnimationFrame(a);else x.clearRect(0,0,c.width,c.height)})();
+    if(++f<110&&motionAllowed()&&document.body.dataset.motion==="full")motionConfetti=requestAnimationFrame(a);else x.clearRect(0,0,c.width,c.height)})();
 }
 // iPhone install hint
 const isiOS=/iPhone|iPad|iPod/.test(navigator.userAgent),standalone=window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
@@ -1612,9 +1648,9 @@ let AC;function sfx(type){if(!S.sound)return;try{AC=AC||new(window.AudioContext|
   const N={pop:[[660,.05]],ding:[[880,.08],[1320,.14]],win:[[523,.1],[659,.1],[784,.1],[1047,.3]],level:[[392,.1],[523,.1],[659,.1],[784,.1],[1047,.45]],flip:[[440,.05],[880,.1]],chest:[[300,.08],[600,.08],[900,.08],[1200,.25]]}[type]||[];
   let t=AC.currentTime;N.forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.03);t+=d*.8})}catch(e){}}
 const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
-function floatXP(n,ev){const d=document.createElement('div');d.className='fx';d.textContent=`+${n} pts`;
+function floatXP(n,ev){if(!motionAllowed())return;const d=document.createElement('div');d.className='fx';d.textContent=`+${n} pts`;
   const x=ev&&ev.clientX?ev.clientX:innerWidth/2,y=ev&&ev.clientY?ev.clientY:120;d.style.left=Math.max(8,Math.min(innerWidth-90,x-30))+'px';d.style.top=(y-20)+'px';
-  document.body.appendChild(d);setTimeout(()=>d.remove(),950)}
+  document.body.appendChild(d);setTimeout(()=>d.remove(),950);motionXP(x,y)}
 function gainXP(n,ev){S.xp+=n;floatXP(n,ev);const a=$('#avatar');a.classList.remove('jelly');void a.offsetWidth;a.classList.add('jelly');save()}
 
 // overlays wait until a workout in progress is finished
@@ -1704,6 +1740,12 @@ function renderGame(){
 }
 $('#qlist').addEventListener('click',e=>{const b=e.target.closest('.qa');if(!b)return;if(b.dataset.walk){openStretch()}else if(b.dataset.pray){const pc=$('#prayCard');pc.open=true;pc.scrollIntoView({behavior:'smooth',block:'center'})}});
 $('#chest').onclick=e=>{if(!$('#chest').classList.contains('ready'))return;ACT='Chest opened';S.stats.chests++;sfx('chest');buzz([40,30,80]);confetti();newRound();rollDrop('chest');toast('Workout day complete! New quests unlocked ✨');gainXP(75,e)};
+
+function motionAllowed(){return document.body.dataset.motion!=='off'&&!matchMedia('(prefers-reduced-motion: reduce)').matches}
+function applyMotion(){const m=['full','gentle','off'].includes(S.motionMode)?S.motionMode:'full';document.body.dataset.motion=m;const el=document.getElementById('motionMode');if(el)el.value=m}
+function motionXP(x,y){if(!motionAllowed()||document.body.dataset.motion!=='full')return;const r=document.getElementById('lvlBtn').getBoundingClientRect();for(let i=0;i<6;i++){const e=document.createElement('span');e.className='motion-spark';e.textContent='✦';e.style.left=x+'px';e.style.top=y+'px';e.style.setProperty('--dx',(r.left+r.width/2-x+(i-3)*9)+'px');e.style.setProperty('--dy',(r.top+r.height/2-y)+'px');document.body.append(e);setTimeout(()=>e.remove(),800)}}
+document.getElementById('motionMode').onchange=e=>{S.motionMode=e.target.value;applyMotion();save()};
+
 $('#sndBtn').onclick=()=>{S.sound=!S.sound;$('#sndBtn').textContent=S.sound?'🔊':'🔇';save();sfx('ding')};
 $('#lvlBtn').onclick=()=>enqueue(ov=>{const {L,w}=levelOf();
   ov.innerHTML=`<div class="ovc"><div class="eyebrow">The glow-up ladder</div><h2>Levels = workouts finished</h2>
@@ -1871,7 +1913,7 @@ function buildFx(el,t,mini){el.className='tfx th-scene sc-'+t.id;el.innerHTML='<
     if(f.t==='rain')s.textContent=Array.from({length:8},()=>R()<.5?'0':'1').join('\n');
     const dur=f.t==='float'||f.t==='bubbles'?(mini?5:10)+R()*(mini?3:10):f.t==='petal'?(mini?4:8)+R()*(mini?3:8):f.t==='fly'?(mini?7:16)+R()*8:f.t==='rain'?(mini?3:5)+R()*5:2+R()*4;
     w.style.animationDuration=dur+'s';w.style.animationDelay=(-R()*dur)+'s';s.style.animationDuration=(2.5+R()*3)+'s';s.style.animationDelay=(-R()*3)+'s';el.appendChild(w)}})}
-function applyTheme(id){const t=THEMES.find(x=>x.id===(id||S.theme||'peach'))||THEMES[0],r=document.documentElement.style;
+function applyTheme(id){applyMotion();const t=THEMES.find(x=>x.id===(id||S.theme||'peach'))||THEMES[0],r=document.documentElement.style;
   ['--bg','--surface','--surface2','--line','--fg','--muted','--pink','--peach','--mint','--gold','--onAccent'].forEach(k=>r.removeProperty(k));
   themeVars(t).forEach(([k,v])=>r.setProperty(k,v));
   document.body.className=document.body.className.replace(/\bth-\S+/g,'').replace(/\bthemed\b/g,'').trim();document.body.classList.add('th-'+t.id);if(t.id!=='peach')document.body.classList.add('themed');
@@ -1950,7 +1992,7 @@ document.addEventListener('click',async e=>{if(!e.target.closest('#pairStop'))re
 // his phone: watch her progress live
 let husES=null,husPoll=null;
 function husLiveStart(){const c=(()=>{try{return localStorage.getItem(PKEY)}catch(e){return null}})();if(!LIVE||!c)return;husLiveStop();
-  const got=d=>{if(d&&d.v===1){keepHus(d);if(!$('#hus').hidden)openHus(true)}};
+  const got=d=>{if(d&&d.v===1){keepHus(d);if(!$('#hus').hidden&&!document.activeElement?.closest('#hus textarea, #hus select'))openHus(true)}};
   fetch(fbPath(c)).then(r=>r.json()).then(got).catch(()=>{});
   try{husES=new EventSource(fbPath(c));
     husES.addEventListener('put',ev=>{try{const m=JSON.parse(ev.data);if(m.path==='/')got(m.data)}catch(e){}});
@@ -1991,7 +2033,7 @@ function husbandSnap(full){shopInit();
   if(!full)return base;
   const st=S.sets[sid()]||{},bal=coins(),nx=S.rewards.filter(r=>r.c>bal).sort((a,b)=>a.c-b.c)[0];
   const wid=S.daily&&S.daily.wid||sid();
-  return Object.assign(base,{full:1,la:S.ts||Date.now(),dy:S.day,start:S.start,why:S.why||'',
+  return Object.assign(base,{full:1,active:playerOpen()&&!document.hidden,la:S.ts||Date.now(),dy:S.day,start:S.start,why:S.why||'',
     dd:S.doneDates.map(o=>[o.id,o.d]),sd:(S.stretchDays||[]).slice(-200),lg:realLog().map(x=>[x.date,x.w||0,x.wa,x.h]),
     cw:{id:sid(),done:S.done.includes(sid())?1:0,ex:activeEx().map(({e,i})=>{const n=setsFor(e,S.week);return [e.n,Math.min(st[i]||0,n),n,e.reps[stg(e,S.week)]]})},
     q:[S.done.includes(wid)?1:0,S.daily&&S.daily.prayed?1:0,S.daily&&S.daily.walked?1:0],
@@ -2001,7 +2043,7 @@ function husbandSnap(full){shopInit();
     bdl:S.badges.slice(),fdl:Object.entries(S.finds||{}).map(([k,v])=>[k,v.n,v.shiny?1:0]),lsn:Object.entries(S.lessons||{}).map(([k,v])=>[+k,v])})}
 function openHus(refresh){try{return drawHus(refresh)}catch(e){console.error(e);if(window.HUSBAND_ONLY){$('#husBody').innerHTML='<div class="hc" style="text-align:center;padding:30px 16px"><div style="font-size:48px">🍑</div><h3>Loading her progress…</h3></div>';$('#hus').hidden=false}}}
 function drawHus(refresh){const d=loadHus();
-  if(window.HUSBAND_ONLY){$('#husExit').hidden=true;document.body.classList.add('husOnly')}
+  if(window.HUSBAND_ONLY){$('#hus').classList.add('companion');$('#husExit').hidden=true;document.body.classList.add('husOnly')}
   if(!d){if(window.HUSBAND_ONLY){husLiveStart();const has=(()=>{try{return localStorage.getItem(PKEY)}catch(e){return null}})();
     $('#husT').textContent="Katelyn's Hourglass";$('#husBody').innerHTML=`<div class="hc" style="text-align:center;padding:30px 16px"><div style="font-size:48px">🍑</div><h3>${has?'Loading her progress…':'Open the link Katelyn sent you'}</h3><p class="muted">${has?'This takes a second.':'On her phone: Progress → Settings & backup → Send link to husband.'}</p></div>`;$('#hus').hidden=false}return}if(!refresh)husLiveStart();
   const isLive=LIVE&&!!(()=>{try{return localStorage.getItem(PKEY)}catch(e){return null}})();const F=!!d.full,nm=d.n?esc(d.n):'Katelyn';
@@ -2009,8 +2051,8 @@ function drawHus(refresh){const d=loadHus();
   const dayLbl=id=>{const w=+id.slice(1,id.indexOf('d')),k=+id.slice(id.indexOf('d')+1);return `Week ${w} · Day ${DAYS[k].k} · ${DAYS[k].t}`};
   const lastW=d.dd[d.dd.length-1],lastC=d.lg[d.lg.length-1],firstC=d.lg[0];
   const cwGot=F?d.cw.ex.reduce((a,x)=>a+x[1],0):0,cwTot=F?d.cw.ex.reduce((a,x)=>a+x[2],0):0;
-  const nowWorking=F&&!d.cw.done&&cwGot>0&&Date.now()-d.la<15*6e4;
-  const status=!F?`Updated ${ago(d.t)}`:nowWorking?`<b style="color:var(--mint)">🏋️ Working out right now</b> · ${cwGot}/${cwTot} sets`:`Active ${ago(d.la)}`;
+  const nowWorking=F&&!d.cw.done&&d.active===true&&Date.now()-d.t<90000;
+  const status=!F?`Updated ${ago(d.t)}`:nowWorking?`<b style="color:var(--mint)">🏋️ Workout screen open</b> · ${cwGot}/${cwTot} sets`:`Active ${ago(d.la)}`;
   const bar=(v,m,c)=>`<div class="hBar"><i style="width:${m?Math.min(100,v/m*100):0}%;background:${c}"></i></div>`;
   const sec=(t,b)=>`<div class="hc"><div class="eyebrow">${t}</div>${b}</div>`;
 if(!window._calNav)window._calNav=1,document.addEventListener('click',e=>{const b=e.target.closest('.hCalNav');if(!b||b.disabled)return;window.husMo=Math.min(0,(window.husMo||0)+(+b.dataset.mo));const els=[document.scrollingElement,$('#hus'),$('#husBody'),...document.querySelectorAll('#hus *')].filter(x=>x&&x.scrollTop>0),pos=els.map(x=>[x,x.scrollTop]);drawHus();pos.forEach(([x,t])=>x.scrollTop=t);requestAnimationFrame(()=>pos.forEach(([x,t])=>x.scrollTop=t))});
@@ -2051,10 +2093,24 @@ if(!window._calNav)window._calNav=1,document.addEventListener('click',e=>{const 
     h+=sec(`Lessons · ${d.lsn.length}/52`,`<div class="muted" style="font-size:13px">${aced} quizzes aced${lastL?` · latest: “${LESSONS[lastL[0]][0]}”`:''}</div>`);
     if(d.why)h+=sec('Her why',`<div style="font-size:15px">💗 ${esc(d.why)}</div>`)}
   h+=`<p class="muted" style="font-size:12.5px;text-align:center;margin:4px 0 0">${isLive?'<span class="liveDot"></span> Live. This screen updates by itself.':`Updated ${ago(d.t)}. For fresh numbers, ask her to tap <b>Send link to husband</b>.`}</p>`;
-  const y=$('#hus .pBody').scrollTop;$('#husBody').innerHTML=h;
+  const y=$('#hus .pBody').scrollTop;$('#husBody').innerHTML=h;if(window.HUSBAND_ONLY)companionRender(d,isLive);
   $('#husT').innerHTML=`${nm}'s Hourglass${isLive?' <span class="liveTag"><span class="liveDot"></span>LIVE</span>':''}`;
   if(!refresh){$('#hus').hidden=false;$('#hus .pBody').scrollTop=0;document.body.classList.add('noscroll')}else $('#hus .pBody').scrollTop=y}
 
+let compTab='Overview';
+function companionRender(d,paired){
+ const root=$('#husBody'), sections=[...root.children];
+ const prefs=localStorage.getItem('hg-comp-theme')||'peach';applyTheme(prefs);document.body.dataset.motion=localStorage.getItem('hg-comp-motion')||'full';
+ const nav=document.createElement('div');nav.className='companion-nav';nav.innerHTML=['Overview','Training','Progress','Rewards','Support'].map(t=>`<button data-comp-tab="${t}" aria-pressed="${t===compTab}">${t}</button>`).join('');root.prepend(nav);
+ const settings=document.createElement('div');settings.className='hc';settings.innerHTML=`<div class="eyebrow">Your companion settings</div><label>Theme <select id="compTheme">${THEMES.map(t=>`<option value="${t.id}" ${t.id===prefs?'selected':''}>${esc(t.n)}</option>`).join('')}</select></label> <label>Motion <select id="compMotion">${['full','gentle','off'].map(t=>`<option ${t===document.body.dataset.motion?'selected':''}>${t}</option>`).join('')}</select></label>`;root.append(settings);
+ const report=document.createElement('div');report.className='hc';report.dataset.group='Overview';const days=Array.from({length:7},(_,i)=>{const x=new Date();x.setDate(x.getDate()-6+i);const date=new Date(x.getTime()-x.getTimezoneOffset()*60000).toISOString().slice(0,10);return [x.toLocaleDateString('en-US',{weekday:'short'}),d.dd.filter(y=>y[1]===date).length]});report.innerHTML=`<div class="eyebrow">Last 7 days</div><h2>${days.reduce((a,x)=>a+x[1],0)} workouts</h2><div class="hReport">${days.map(x=>`<div><i style="height:${Math.max(3,x[1]*22)}px"></i>${x[0]} · ${x[1]}</div>`).join('')}</div><small>Based on shared workout history · updated ${ago(d.t)}</small>`;root.insertBefore(report,sections[2]||settings);
+ const support=document.createElement('div');support.className='hc';support.dataset.group='Support';support.innerHTML=`<div class="eyebrow">Be her biggest supporter</div><h2>Send a little encouragement</h2><textarea id="compMsg" maxlength="240" placeholder="I'm proud of you today!"></textarea><button class="btn" id="compSend">Share message</button><h3>Surprise reward</h3><textarea id="compReward" maxlength="160" placeholder="A night off, favorite dinner…"></textarea><button class="btn ghost" id="compGift">Share reward promise</button><p class="muted">Opens your phone's sharing menu or copies the text. Does not change her points or app data.</p>`;root.append(support);
+ sections.forEach((el,i)=>{const t=el.querySelector('.eyebrow')?.textContent||'';el.dataset.group=i<2?'Overview':/Measurements|Nutrition|Fuel|Her why/i.test(t)?'Progress':/reward|Trophies|Shiny/i.test(t)?'Rewards':/workout|quest|week|lesson/i.test(t)?'Training':'Overview'});
+ const apply=()=>{root.querySelectorAll('[data-group]').forEach(e=>e.hidden=e.dataset.group!==compTab);nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.compTab===compTab)))};apply();nav.onclick=e=>{const b=e.target.closest('[data-comp-tab]');if(b){compTab=b.dataset.compTab;apply()}};
+ $('#compTheme').onchange=e=>{localStorage.setItem('hg-comp-theme',e.target.value);applyTheme(e.target.value);document.body.dataset.motion=localStorage.getItem('hg-comp-motion')||'full'};$('#compMotion').onchange=e=>{localStorage.setItem('hg-comp-motion',e.target.value);document.body.dataset.motion=e.target.value};
+ const share=async msg=>{if(!msg.trim())return;try{if(navigator.share){await navigator.share({text:msg});return}await navigator.clipboard.writeText(msg);toast('Copied — paste into your message')}catch(e){if(e.name!=='AbortError')toast('Sharing unavailable; copy the text manually')}};$('#compSend').onclick=()=>share($('#compMsg').value);$('#compGift').onclick=()=>share('Surprise reward for you: '+$('#compReward').value);
+}
+setInterval(()=>{if(!window.HUSBAND_ONLY&&S.pair&&playerOpen()&&!document.hidden)livePush(true)},30000);
 function closeHus(){husLiveStop();$('#hus').hidden=true;document.body.classList.remove('noscroll')}
 
 $('#coinBtn').onclick=openShop;
@@ -2154,7 +2210,7 @@ boot().catch(e=>{console.error(e);if(window.HUSBAND_ONLY)try{openHus()}catch(_){
 <div class="upd" id="updBar" hidden><span>✨ Update ready. It installs after this workout.</span></div>
 <style>.upd{position:fixed;z-index:30;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:440px;background:var(--surface2);border:1px solid var(--mint);color:var(--fg);font-weight:700;font-size:13px;border-radius:14px;padding:10px 14px;text-align:center;box-shadow:0 10px 24px -12px #000}</style>
 <script>
-const APP_VERSION='53';
+const APP_VERSION='56';
 let swReg=null;
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
 // Updates install by themselves: quietly reload with the new version, but never in the middle of a workout or pop-up.
