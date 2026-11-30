@@ -2013,7 +2013,7 @@ function drawHus(refresh){const d=loadHus();
   const status=!F?`Updated ${ago(d.t)}`:nowWorking?`<b style="color:var(--mint)">🏋️ Working out right now</b> · ${cwGot}/${cwTot} sets`:`Active ${ago(d.la)}`;
   const bar=(v,m,c)=>`<div class="hBar"><i style="width:${m?Math.min(100,v/m*100):0}%;background:${c}"></i></div>`;
   const sec=(t,b)=>`<div class="hc"><div class="eyebrow">${t}</div>${b}</div>`;
-document.addEventListener('click',e=>{const b=e.target.closest('.hCalNav');if(!b||b.disabled)return;window.husMo=Math.min(0,(window.husMo||0)+(+b.dataset.mo));drawHus()});
+document.addEventListener('click',e=>{const b=e.target.closest('.hCalNav');if(!b||b.disabled)return;window.husMo=Math.min(0,(window.husMo||0)+(+b.dataset.mo));const els=[document.scrollingElement,$('#hus'),$('#husBody'),...document.querySelectorAll('#hus *')].filter(x=>x&&x.scrollTop>0),pos=els.map(x=>[x,x.scrollTop]);drawHus();pos.forEach(([x,t])=>x.scrollTop=t);requestAnimationFrame(()=>pos.forEach(([x,t])=>x.scrollTop=t))});
   let h=`<div class="hc hHero"><div class="hStat">${isLive?'<span class="liveDot"></span>':''}${status}</div><h2>${titleOf(L)}</h2>
      <div class="muted">Level ${L+1} of 20${toNext?` · ${toNext} workout${toNext===1?'':'s'} to level ${L+2}`:' · Year complete 👑'}</div>
      <div class="yearbar tall still" style="margin-top:10px"><i style="width:${Math.max(d.dn?2:0,d.dn/208*100)}%"></i></div>
@@ -2154,7 +2154,7 @@ boot().catch(e=>{console.error(e);if(window.HUSBAND_ONLY)try{openHus()}catch(_){
 <div class="upd" id="updBar" hidden><span>✨ Update ready. It installs after this workout.</span></div>
 <style>.upd{position:fixed;z-index:30;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:440px;background:var(--surface2);border:1px solid var(--mint);color:var(--fg);font-weight:700;font-size:13px;border-radius:14px;padding:10px 14px;text-align:center;box-shadow:0 10px 24px -12px #000}</style>
 <script>
-const APP_VERSION='51';
+const APP_VERSION='52';
 let swReg=null;
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
 // Updates install by themselves: quietly reload with the new version, but never in the middle of a workout or pop-up.
