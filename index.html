@@ -586,6 +586,13 @@ body.themed{background:transparent!important}
 .hEx{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.hEx:last-of-type{border-bottom:0}
 .hEx small{color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums;font-size:12.5px}.hEx.ok span{color:var(--mint)}
 .hBar{height:8px;border-radius:999px;background:var(--surface2);overflow:hidden;margin-top:4px}.hBar i{display:block;height:100%;border-radius:999px}
+.hCalTop{display:flex;align-items:center;justify-content:space-between;margin:6px 0 8px}.hCalTop b{font-size:16px}
+.hCalNav{border:1px solid var(--line);background:var(--surface2);color:var(--fg);width:36px;height:36px;border-radius:10px;font-size:20px;line-height:1}.hCalNav:disabled{opacity:.3}
+.hCal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.hCalH span{text-align:center;font-size:11px;font-weight:800;color:var(--muted);padding-bottom:2px}
+.hCal i{font-style:normal;aspect-ratio:1;border-radius:8px;background:var(--surface2);display:grid;align-content:center;justify-items:center;gap:1px;min-width:0}
+.hCal i.e{background:none}.hCal i b{font-size:13px}.hCal i small{font-size:9px;font-weight:800;white-space:nowrap;overflow:hidden;max-width:100%}
+.hCal i.on{background:var(--mint);color:var(--bg)}.hCal i.st{background:color-mix(in srgb,var(--mint) 22%,var(--surface2))}.hCal i.fut{opacity:.4}
+.hCal i.td{outline:2px solid var(--gold);outline-offset:-2px}
 .hHeat{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:4px;margin-top:8px}
 .hHeat i{aspect-ratio:1;max-width:100%;border-radius:4px;background:var(--surface2)}.hHeat i.on{background:var(--mint)}.hHeat i.td{outline:2px solid var(--gold);outline-offset:-2px}
 .hChips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.hChips span{font-size:12.5px;border:1px solid var(--line);background:var(--surface2);border-radius:999px;padding:5px 10px}
@@ -1985,7 +1992,7 @@ function husbandSnap(full){shopInit();
   const st=S.sets[sid()]||{},bal=coins(),nx=S.rewards.filter(r=>r.c>bal).sort((a,b)=>a.c-b.c)[0];
   const wid=S.daily&&S.daily.wid||sid();
   return Object.assign(base,{full:1,la:S.ts||Date.now(),dy:S.day,start:S.start,why:S.why||'',
-    dd:S.doneDates.map(o=>[o.id,o.d]),lg:realLog().map(x=>[x.date,x.w||0,x.wa,x.h]),
+    dd:S.doneDates.map(o=>[o.id,o.d]),sd:(S.stretchDays||[]).slice(-200),lg:realLog().map(x=>[x.date,x.w||0,x.wa,x.h]),
     cw:{id:sid(),done:S.done.includes(sid())?1:0,ex:activeEx().map(({e,i})=>{const n=setsFor(e,S.week);return [e.n,Math.min(st[i]||0,n),n,e.reps[stg(e,S.week)]]})},
     q:[S.done.includes(wid)?1:0,S.daily&&S.daily.prayed?1:0,S.daily&&S.daily.walked?1:0],
     ss:S.stats.sets||0,pd:S.stats.pDays||0,wdy:S.stats.wDays||0,ch:S.stats.chests||0,gp:S.stats.golden||0,
@@ -2006,6 +2013,7 @@ function drawHus(refresh){const d=loadHus();
   const status=!F?`Updated ${ago(d.t)}`:nowWorking?`<b style="color:var(--mint)">🏋️ Working out right now</b> · ${cwGot}/${cwTot} sets`:`Active ${ago(d.la)}`;
   const bar=(v,m,c)=>`<div class="hBar"><i style="width:${m?Math.min(100,v/m*100):0}%;background:${c}"></i></div>`;
   const sec=(t,b)=>`<div class="hc"><div class="eyebrow">${t}</div>${b}</div>`;
+document.addEventListener('click',e=>{const b=e.target.closest('.hCalNav');if(!b||b.disabled)return;window.husMo=Math.min(0,(window.husMo||0)+(+b.dataset.mo));drawHus()});
   let h=`<div class="hc hHero"><div class="hStat">${isLive?'<span class="liveDot"></span>':''}${status}</div><h2>${titleOf(L)}</h2>
      <div class="muted">Level ${L+1} of 20${toNext?` · ${toNext} workout${toNext===1?'':'s'} to level ${L+2}`:' · Year complete 👑'}</div>
      <div class="yearbar tall still" style="margin-top:10px"><i style="width:${Math.max(d.dn?2:0,d.dn/208*100)}%"></i></div>
@@ -2016,9 +2024,15 @@ function drawHus(refresh){const d=loadHus();
       d.cw.ex.map(x=>`<div class="hEx ${x[1]>=x[2]?'ok':''}"><span>${x[1]>=x[2]?'✓ ':''}${esc(x[0])}</span><small>${x[1]}/${x[2]} sets · ${x[3]}</small></div>`).join(''));
     h+=sec('Workout-day quests',[['🏋️','Finish the workout',d.q[0]],['🙏','Pray before training',d.q[1]],['🧘‍♀️','Stretch session',d.q[2]]].map(x=>`<div class="hEx ${x[2]?'ok':''}"><span>${x[0]} ${x[1]}</span><small>${x[2]?'✓ Done':'Not yet'}</small></div>`).join('')+`<div class="muted" style="font-size:12.5px;margin-top:6px">Chests opened: ${d.ch} · Golden peaches caught: ${d.gp}</div>`)}
   h+=sec(`This week · Week ${d.w}`,`<div class="hWeek">${d.wd.map((x,k)=>`<div class="${x?'ok':''}"><b>${x?'✓':DAYS[k].k}</b><small>Day ${DAYS[k].k}</small></div>`).join('')}</div><div class="muted" style="font-size:13px;margin-top:8px">${lastW?`Last workout: ${dayLbl(lastW[0])}, ${lastW[1]}`:'No workouts finished yet.'}</div>`);
-  if(F){const days=new Set(d.dd.map(x=>x[1])),cells=[],t0=new Date(today()+'T12:00');t0.setDate(t0.getDate()-((t0.getDay()+6)%7)-49);
-    for(let i=0;i<56;i++){const dt=new Date(t0);dt.setDate(t0.getDate()+i);const ds=dt.toISOString().slice(0,10);cells.push(`<i class="${days.has(ds)?'on':''} ${ds===today()?'td':''}" title="${ds}"></i>`)}
-    h+=sec('Last 8 weeks',`<div class="hHeat">${cells.join('')}</div><div class="muted" style="font-size:12px;margin-top:6px">Each column is a week (Monday on top). Green = workout finished. Gold outline = today.</div>`);
+  if(F){const wk=new Map();d.dd.forEach(x=>{wk.set(x[1],(wk.get(x[1])||[]).concat(DAYS[+x[0].slice(x[0].indexOf('d')+1)].k))});const sd=new Set(d.sd||[]);
+    const t=new Date(today()+'T12:00'),m=new Date(t.getFullYear(),t.getMonth()+(window.husMo||0),1,12),y=m.getFullYear(),mo=m.getMonth(),nd=new Date(y,mo+1,0).getDate(),lead=(m.getDay()+6)%7;
+    const pad=n=>String(n).padStart(2,'0'),cells=[];let cnt=0,scnt=0;
+    for(let i=0;i<lead;i++)cells.push('<i class="e"></i>');
+    for(let k=1;k<=nd;k++){const ds=`${y}-${pad(mo+1)}-${pad(k)}`,w=wk.get(ds),st=sd.has(ds);if(w)cnt+=w.length;if(st)scnt++;
+      cells.push(`<i class="${w?'on':st?'st':''} ${ds===today()?'td':''} ${ds>today()?'fut':''}"><b>${k}</b><small>${w?'💪 '+w.join('+'):st?'🧘‍♀️':''}</small></i>`)}
+    h+=sec('Workout calendar',`<div class="hCalTop"><button class="hCalNav" data-mo="-1" aria-label="Previous month">‹</button><b>${m.toLocaleString('en-US',{month:'long',year:'numeric'})}</b><button class="hCalNav" data-mo="1" aria-label="Next month" ${(window.husMo||0)>=0?'disabled':''}>›</button></div>
+      <div class="hCal hCalH">${['M','T','W','T','F','S','S'].map(x=>`<span>${x}</span>`).join('')}</div><div class="hCal">${cells.join('')}</div>
+      <div class="muted" style="font-size:12.5px;margin-top:8px">💪 Green = workout done (letter = which day) · 🧘‍♀️ = stretched · Gold box = today<br><b style="color:var(--fg)">${cnt} workout${cnt===1?'':'s'}${scnt?` · ${scnt} stretch${scnt===1?'':'es'}`:''} this month</b></div>`);
     h+=sec('Workout history',d.dd.length?d.dd.slice(-15).reverse().map(x=>`<div class="hEx"><span>${dayLbl(x[0])}</span><small>${x[1]}</small></div>`).join(''):'<p class="muted" style="font-size:13px;margin:4px 0 0">None yet.</p>')}
   if(d.pp||F){const fu=d.fu||{},gN={lean:'Lean down',recomp:'Recomp',build:'Build'}[fu.g]||'';
     h+=sec("Today's fuel",(d.pp?`<div class="hEx"><span>🥩 Protein</span><small>${d.pp[0]}/${d.pp[1]} g</small></div>${bar(d.pp[0],d.pp[1],'var(--pink)')}<div class="hEx" style="margin-top:8px"><span>💧 Water</span><small>${d.pp[2]}/${d.pp[3]} oz</small></div>${bar(d.pp[2],d.pp[3],'#4cc9f0')}`:'<p class="muted" style="font-size:13px;margin:4px 0">Nothing logged today yet.</p>')+
@@ -2140,7 +2154,7 @@ boot().catch(e=>{console.error(e);if(window.HUSBAND_ONLY)try{openHus()}catch(_){
 <div class="upd" id="updBar" hidden><span>✨ Update ready. It installs after this workout.</span></div>
 <style>.upd{position:fixed;z-index:30;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:440px;background:var(--surface2);border:1px solid var(--mint);color:var(--fg);font-weight:700;font-size:13px;border-radius:14px;padding:10px 14px;text-align:center;box-shadow:0 10px 24px -12px #000}</style>
 <script>
-const APP_VERSION='50';
+const APP_VERSION='51';
 let swReg=null;
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
 // Updates install by themselves: quietly reload with the new version, but never in the middle of a workout or pop-up.
