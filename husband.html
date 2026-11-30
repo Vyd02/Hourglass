@@ -655,6 +655,14 @@ input[type=search]{-webkit-appearance:none;appearance:none}
 .stRing circle{fill:none;stroke-width:10}.stRing .tr{stroke:var(--surface2)}.stRing .br{stroke:var(--mint);stroke-linecap:round;transition:stroke-dashoffset 1s linear}
 .stRing b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:42px;font-variant-numeric:tabular-nums}
 .stP .vid{justify-self:center}
+
+.consist{display:grid;gap:8px;border-width:2px}
+.consist.ok{border-color:var(--mint)}.consist.warn{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--surface))}
+.consist.bad{border-color:#ff5a6e;background:color-mix(in srgb,#ff5a6e 14%,var(--surface));animation:glowr 2.2s ease-in-out infinite}
+@keyframes glowr{50%{box-shadow:0 0 0 4px color-mix(in srgb,#ff5a6e 30%,transparent)}}
+.consist b.ct{font-size:16px}.consist p{margin:0;font-size:14px;line-height:1.45}
+.cDots{display:flex;gap:8px}.cDots i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);border:1px solid var(--line);font-style:normal;font-size:15px}
+.cDots i.on{background:var(--mint);border-color:var(--mint);color:var(--bg);animation:pop .4s}
 </style>
 </head><body>
 <script>window.HUSBAND_ONLY=1</script>
@@ -673,6 +681,7 @@ input[type=search]{-webkit-appearance:none;appearance:none}
 <!-- TRAIN -->
 <section class="view on" id="v-today">
   <div class="card motive" id="motive"></div>
+  <div class="card consist" id="consist"></div>
   <div class="card install" id="installCard" hidden>
     <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>📲 Install Hourglass as an app</b><button class="x" id="installX" aria-label="Hide">×</button></div>
     <ol><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (square with an arrow).</li><li>Scroll down, tap <b>Add to Home Screen</b>.</li><li>Name it <b>Hourglass</b>, tap <b>Add</b>.</li></ol>
@@ -940,6 +949,7 @@ function renderMotive(){
     <p class="quote sm">“${QUOTES[(d-1)%QUOTES.length]}”</p>${S.why?`<p class="why">💗 Your why: ${esc(S.why)}</p>`:''}`;
 }
 function renderToday(){
+  renderConsist();
   const s=seasonOf(S.week), D=DAYS[S.day];
   $('#todayWeek').textContent=`Season ${s+1} · Wk ${wkIn(S.week)}/13 · Day ${D.k}`;
   $('#todayTitle').textContent=D.t;
@@ -966,6 +976,24 @@ function renderToday(){
 }
 let pIdx=0;
 const playerOpen=()=>!$('#player').hidden;
+// ===== Consistency: 3 a week, every week. Skipping stalls growth.
+const wkWorkouts=()=>{const t=new Date(today()+'T12:00'),m=new Date(t);m.setDate(t.getDate()-((t.getDay()+6)%7));const ms=m.toISOString().slice(0,10);return (S.doneDates||[]).filter(o=>o.d>=ms).length};
+const gapDays=()=>{const L=(S.doneDates||[]).map(o=>o.d).sort();if(!L.length)return null;return Math.round((new Date(today())-new Date(L[L.length-1]))/864e5)};
+function renderConsist(){const el=$('#consist');if(!el)return;const n=wkWorkouts(),g=gapDays(),dow=(new Date(today()+'T12:00').getDay()+6)%7,left=Math.max(0,3-n),daysLeft=7-dow;
+  let cls='ok',title,msg;
+  if(g!==null&&g>=5){cls='bad';title=`⚠️ ${g} days since your last workout`;msg=`This is where progress stalls. Glutes only grow when you train them every week. Take a week off and they stop growing. Do today's workout now, even if you only finish part of it.`}
+  else if(n>=3){title=`✓ ${n} workouts this week. On track`;msg=`This is exactly how glutes grow. Keep every week like this one.`}
+  else if(left>=daysLeft&&daysLeft<=3){cls='bad';title=`⚠️ ${left} more this week to stay on track`;msg=`Only ${daysLeft} day${daysLeft>1?'s':''} left this week. Skipped weeks stall your growth. Train today.`}
+  else if(g!==null&&g>=3){cls='warn';title=`${g} days since your last workout`;msg=`Don't let it slide. Every skipped workout pushes your results back. Today is a training day.`}
+  else{cls=n?'ok':'warn';title=`${n} of 3 workouts this week`;msg=`3 every week, no skipped weeks. That is what builds the shape. Skipping is the #1 thing that stalls it.`}
+  el.className='card consist '+cls;
+  el.innerHTML=`<b class="ct">${title}</b><div class="cDots">${[0,1,2].map(k=>`<i class="${k<n?'on':''}">${k<n?'✓':'🍑'}</i>`).join('')}${n>3?`<i class="on">+${n-3}</i>`:''}</div><p>${msg}</p>`}
+function gapNag(){if(window.HUSBAND_ONLY)return;const g=gapDays();if(g===null||g<4||S.gapNag===today())return;S.gapNag=today();save();
+  enqueue(ov=>{ov.innerHTML=`<div class="ovc"><span class="big">🍑</span><div class="eyebrow" style="color:#ff5a6e">${g} days off</div><h2>Skipping stalls your glutes</h2>
+   <p class="muted">Muscle only grows when you train it every week. Take a week off and growth stops. Take a few weeks off and you start losing what you built. The fastest results come from never missing a week.</p>
+   <p class="gold">3 workouts a week. Start one today.</p><button class="btn wide" data-close id="nagGo">Start today's workout</button></div>`;
+   setTimeout(()=>{const b=document.getElementById('nagGo');if(b)b.addEventListener('click',()=>setTimeout(()=>{if(!S.done.includes(sid()))openPlayer()},350))},0)})}
+
 function renderExPrev(){const s=seasonOf(S.week),st=S.sets[sid()]||{},L=activeEx();let tot=0,got=0,secs=0;
   $('#exPrev').innerHTML=L.map(({e,i})=>{const n=setsFor(e,S.week),g=Math.min(st[i]||0,n);tot+=n;got+=g;secs+=e.tag==='Cardio'?parseInt(e.reps[stg(e,S.week)])*60:n*(40+e.rest);
     return `<li class="${g>=n?'ok':''}"><span class="exn">${e.n}</span><span class="exr">${n} × ${e.reps[stg(e,S.week)]}</span></li>`}).join('');
@@ -1016,7 +1044,7 @@ $('#finishBtn').addEventListener('click',()=>{
     const needSets=Math.ceil(tot*.75);
     if(got<needSets){toast(`Finish ${needSets-got} more set${needSets-got===1?'':'s'} to count this workout`);buzz(60);return}
     if(S.doneDates.filter(o=>o.d===today()).length>=2){toast('2 workouts already count today. Rest is part of the plan 💤');return}stopTimer();ACT='Workout finished';S.done.push(sid());S.doneDates.push({id:sid(),d:today()});BATCH=1;confetti();sfx('win');buzz([60,40,60]);rollDrop('workout');gainXP(100);
-    toast(['Booty built 🍑','Another brick in the hourglass','She ate that','Glutes: activated','Future you says thanks'][S.done.length%5]);
+    {const wn=wkWorkouts();toast(wn>=3?`${wn} this week. That's how glutes grow 🍑`:`${wn} of 3 this week. ${3-wn} more to stay on track`)}
     if([0,1,2,3].every(d=>S.done.includes(`w${S.week}d${d}`))&&S.week<52){const w=S.week;S.week++;S.day=0;S.viewSeason=null;save();setTimeout(()=>toast(`Week ${w} complete! Week ${S.week} unlocked 🔓`),2200)}
     else{const nx=[0,1,2,3].find(d=>!S.done.includes(`w${S.week}d${d}`));if(nx!==undefined){S.day=nx;save()}}
     BATCH=0;openLoot(PEND.splice(0))}
@@ -2086,8 +2114,8 @@ $('#stClose').onclick=closeStretch;
 $('#stPause').onclick=()=>{if(stIdx>=stList.length){closeStretch();return}stPaused=!stPaused;$('#stPause').textContent=stPaused?'Resume':'Pause';if(!stPaused)stTick(true)};
 $('#stSkip').onclick=()=>{if(stIdx>=stList.length){closeStretch();return}if(stIdx<stList.length-1){stIdx++;stShow()}else stFinish()};
 renderStretchCard();
-(function(){if(window.HUSBAND_ONLY||(S.boostVer||0)>=1)return;S.boost=1;S.boostVer=1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}})();
-window.gameReady=true;
+(function(){if(window.HUSBAND_ONLY||(S.boostVer||0)>=2)return;S.boost=2;S.boostVer=2;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}})();
+window.gameReady=true;setTimeout(gapNag,2500);
 try{rerenderAll()}catch(e){console.error(e)}
 try{if(!window.HUSBAND_ONLY)maybeGolden()}catch(e){}
 const hasHistory=()=>!!(S.onboarded||S.done.length||S.xp>0||S.name||Object.keys(S.sets||{}).length||S.log.length||Object.keys(S.lessons||{}).length);
@@ -2112,7 +2140,7 @@ boot().catch(e=>{console.error(e);if(window.HUSBAND_ONLY)try{openHus()}catch(_){
 <div class="upd" id="updBar" hidden><span>✨ Update ready. It installs after this workout.</span></div>
 <style>.upd{position:fixed;z-index:30;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:440px;background:var(--surface2);border:1px solid var(--mint);color:var(--fg);font-weight:700;font-size:13px;border-radius:14px;padding:10px 14px;text-align:center;box-shadow:0 10px 24px -12px #000}</style>
 <script>
-const APP_VERSION='49';
+const APP_VERSION='50';
 let swReg=null;
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
 // Updates install by themselves: quietly reload with the new version, but never in the middle of a workout or pop-up.
