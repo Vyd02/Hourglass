@@ -701,6 +701,16 @@ body[data-motion="off"] *{transition-duration:0s!important}
 </style>
 <style>
 #hus.companion{background:var(--bg)}#hus.companion .pTop{background:var(--surface);border-bottom:1px solid var(--line)}#hus.companion .wrapin{max-width:720px;margin:auto;display:grid;gap:14px;padding:16px}#hus.companion .hc{border-radius:22px;padding:18px;background:var(--surface);border:1px solid var(--line);box-shadow:0 8px 24px #00000012}#hus.companion .hHero{background:linear-gradient(135deg,var(--surface2),var(--surface));position:relative;overflow:hidden}#hus.companion .hHero h2{font-size:30px;margin:12px 0}#hus.companion .hGrid3{gap:8px}#hus.companion .hGrid3 .hc{padding:12px 6px}#hus.companion .hGrid3 b{font-size:19px}.companion-nav{display:flex;gap:6px;overflow:auto;position:sticky;top:0;z-index:4;background:var(--bg);padding:8px 0}.companion-nav button,.companion select{border:1px solid var(--line);background:var(--surface2);color:var(--fg);border-radius:12px;padding:10px;font:inherit;white-space:nowrap}.companion-nav button[aria-pressed=true]{background:var(--pink);color:var(--onAccent,#171717)}.companion .hBar i,.companion .yearbar i{animation:compFill .8s ease-out;transform-origin:left}.companion .hc{animation:motionEnter .35s both}.companion .hHero:after{content:'✦';position:absolute;right:20px;top:18px;color:var(--pink);font-size:28px;animation:motionFloat 3s infinite}.companion textarea{width:100%;box-sizing:border-box;margin:8px 0}.companion [hidden]{display:none!important}.companion .hReport{display:flex;gap:8px;align-items:end;height:80px;margin:12px 0}.companion .hReport div{flex:1;text-align:center;font-size:11px}.companion .hReport i{display:block;background:var(--pink);border-radius:8px 8px 2px 2px;animation:compFill .7s both;transform-origin:bottom;margin-bottom:4px}@keyframes compFill{from{transform:scale(.02)}to{transform:scale(1)}}@media(prefers-reduced-motion:reduce){#hus.companion * ,#hus.companion *:after{animation:none!important}}body[data-motion=off] #hus.companion *,body[data-motion=off] #hus.companion *:after{animation:none!important}
+</style><style>
+/* V57: stable viewport and isolated decorative motion */
+html{padding:0;overscroll-behavior-y:none;overflow-x:clip;scroll-behavior:auto}
+body{isolation:isolate;min-height:100dvh;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(120px + env(safe-area-inset-bottom,0px));overflow-x:clip;overscroll-behavior-y:none}
+#themeFx,.blob{position:fixed!important;pointer-events:none;contain:strict;z-index:-1}
+#themeFx{inset:0!important;width:100%;height:100%;overflow:hidden;transform:translateZ(0)}
+.studio-intro,.view.on>.card,.companion .hc{animation:none!important;transform:none}
+nav{background:var(--bg);padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.themed .dock{background:var(--surface2)!important;backdrop-filter:none}
+@media(max-height:850px){.studio-intro{padding-top:4px}.studio-intro h2{font-size:28px}.today{padding:14px}header{padding-block:8px}}
 </style></head><body>
 <script>window.HUSBAND_ONLY=1</script>
 <div class="blob b1"></div><div class="blob b2"></div>
@@ -1270,7 +1280,7 @@ $$('.dock button').forEach(b=>b.onclick=()=>{
   $$('.dock button').forEach(x=>x.classList.toggle('on',x===b));
   $$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));
   if(b.dataset.v==='fuel')calcFuel();if(b.dataset.v==='progress')renderProgress();if(b.dataset.v==='plan')renderPlan();
-  window.scrollTo({top:0,behavior:'smooth'});sfx('pop');flushOv();
+  window.scrollTo({top:0,behavior:'instant'});sfx('pop');flushOv();
 });
 let tT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),2000)}
 let motionConfetti=0;
@@ -2210,7 +2220,7 @@ boot().catch(e=>{console.error(e);if(window.HUSBAND_ONLY)try{openHus()}catch(_){
 <div class="upd" id="updBar" hidden><span>✨ Update ready. It installs after this workout.</span></div>
 <style>.upd{position:fixed;z-index:30;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:440px;background:var(--surface2);border:1px solid var(--mint);color:var(--fg);font-weight:700;font-size:13px;border-radius:14px;padding:10px 14px;text-align:center;box-shadow:0 10px 24px -12px #000}</style>
 <script>
-const APP_VERSION='56';
+const APP_VERSION='57';
 let swReg=null;
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
 // Updates install by themselves: quietly reload with the new version, but never in the middle of a workout or pop-up.
