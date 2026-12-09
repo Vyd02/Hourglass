@@ -698,6 +698,10 @@ body[data-motion="off"] .tfx .p,body[data-motion="off"] .motion-spark{display:no
 body[data-motion="off"] .blob,body[data-motion="off"] .today .btn::after,body[data-motion="off"] #avatar,body[data-motion="off"] .ovc .big,body[data-motion="off"] .studio-intro,body[data-motion="off"] .view.on>.card{animation:none}
 body[data-motion="off"] *{transition-duration:0s!important}
 /* v58: iPhone Reduce Motion no longer freezes theme scenes and exercise demos; use the in-app Motion setting instead */
+
+.kneeRow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;color:var(--fg);padding:12px 14px}
+.kneeRow b{font-size:14px;display:block}.kneeRow small{color:var(--muted);font-size:12px}.kneeRow .kSw{margin-left:auto;font-weight:800;font-size:12px;padding:5px 10px;border-radius:999px;background:var(--surface2);border:1px solid var(--line)}
+.kneeRow .kSw.on{background:var(--mint);border-color:var(--mint);color:var(--bg)}
 </style>
 <style>
 #hus.companion{background:var(--bg)}#hus.companion .pTop{background:var(--surface);border-bottom:1px solid var(--line)}#hus.companion .wrapin{max-width:720px;margin:auto;display:grid;gap:14px;padding:16px}#hus.companion .hc{border-radius:22px;padding:18px;background:var(--surface);border:1px solid var(--line);box-shadow:0 8px 24px #00000012}#hus.companion .hHero{background:linear-gradient(135deg,var(--surface2),var(--surface));position:relative;overflow:hidden}#hus.companion .hHero h2{font-size:30px;margin:12px 0}#hus.companion .hGrid3{gap:8px}#hus.companion .hGrid3 .hc{padding:12px 6px}#hus.companion .hGrid3 b{font-size:19px}.companion-nav{display:flex;gap:6px;overflow:auto;position:sticky;top:0;z-index:4;background:var(--bg);padding:8px 0}.companion-nav button,.companion select{border:1px solid var(--line);background:var(--surface2);color:var(--fg);border-radius:12px;padding:10px;font:inherit;white-space:nowrap}.companion-nav button[aria-pressed=true]{background:var(--pink);color:var(--onAccent,#171717)}.companion .hBar i,.companion .yearbar i{animation:compFill .8s ease-out;transform-origin:left}.companion .hc{animation:motionEnter .35s both}.companion .hHero:after{content:'✦';position:absolute;right:20px;top:18px;color:var(--pink);font-size:28px;animation:motionFloat 3s infinite}.companion textarea{width:100%;box-sizing:border-box;margin:8px 0}.companion [hidden]{display:none!important}.companion .hReport{display:flex;gap:8px;align-items:end;height:80px;margin:12px 0}.companion .hReport div{flex:1;text-align:center;font-size:11px}.companion .hReport i{display:block;background:var(--pink);border-radius:8px 8px 2px 2px;animation:compFill .7s both;transform-origin:bottom;margin-bottom:4px}@keyframes compFill{from{transform:scale(.02)}to{transform:scale(1)}}@media(prefers-reduced-motion:reduce){#hus.companion * ,#hus.companion *:after{animation:none!important}}body[data-motion=off] #hus.companion *,body[data-motion=off] #hus.companion *:after{animation:none!important}
@@ -743,7 +747,7 @@ nav{background:var(--bg);padding-bottom:calc(10px + env(safe-area-inset-bottom,0
     <button class="linkbtn" id="unfinishBtn" hidden style="justify-self:center">Mark as not done</button>
   </div>
   <details class="card studio-mini"><summary>Short on time? · Mini session</summary><p>Try the first two exercises with 1–2 comfortable sets each. Warm up first. Your sets stay saved when you leave. Partial sessions do not count as full workouts.</p><button class="btn ghost wide" id="miniStart">Open workout</button></details>
-  <div class="card consist" id="consist"></div><div class="card motive" id="motive"></div>
+  <div class="card consist" id="consist"></div><button class="card kneeRow" id="kneeRow"></button><div class="card motive" id="motive"></div>
   <details class="card pray" id="prayCard"><summary><span>🙏 Pray before you train</span></summary><p id="prayTxt"></p><button class="btn ghost wide" id="amenBtn">Amen 🙏</button></details>
   <div class="card quests"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><div class="eyebrow">Workout-day quests</div><small class="muted" id="chestTxt"></small></div><button class="chest" id="chest" aria-label="Open reward chest">🎁</button></div><div id="qlist"></div></div>
   <div class="card stretchCard" id="stretchCard"></div>
@@ -1438,6 +1442,19 @@ const DAYS=[
     'Shrugging the shoulders up to the ears or swinging. Light and slow wins here.',
     {base:'front',a:'',b:'E1:82,46 W1:66,42 E2:118,46 W2:134,42',dir:0,view:'Front view',hi:'N'})]}
 ];
+
+// ===== Knee-friendly mode: swaps knee-heavy moves for hip moves that hit the glutes just as hard
+const KNEE={
+ 'Box Squat to Couch':{n:'Box Squat (knee-friendly)',reps:['12','15','15','12'],sv:['Couch with a pillow on it, bodyweight','Couch with a pillow, holding one 10','Couch with a pillow, holding one 15','Couch with a pillow, holding one 30'],yt:'box squat sit back knee friendly',steps:['Put a firm pillow on the couch so you do not go as deep. Feet a little wider than hips, toes slightly out.','Push your hips way back first, like sitting into a chair behind you. Shins stay close to straight up and down.','Tap the pillow, then stand up by pushing through your heels and squeezing your butt.'],avoid:'Knees sliding forward past the toes. Hips go back, not knees forward.'},
+ 'Reverse Lunge':{n:'B-Stance Hip Thrust',reps:['12/leg','12/leg','12/leg','10/leg'],sv:['B-stance bridge on the floor, bodyweight','Upper back on the couch, bodyweight','Upper back on the couch, a 15 on the hips','Upper back on the couch, a 30 on the hips'],yt:'b stance hip thrust',steps:['Set up like a bridge or hip thrust, then slide one foot forward so only its heel touches. The other foot does most of the work.','Drive through the heel of the working foot and squeeze that side of your butt to lift your hips.','Lower and repeat. Do all reps on one side, then switch.'],avoid:'Pushing with the front heel. It is only there for balance.',like:'Glute Bridge'},
+ 'Sumo Squat':{n:'Sumo Romanian Deadlift',reps:['15','15','12','15'],sv:['One 10 hanging between the legs','One 15 hanging between the legs','One 30 hanging between the legs','One 30 hanging between the legs, more reps'],yt:'sumo romanian deadlift dumbbell',steps:['Feet wide, toes turned out, hold one dumbbell by the end with both hands, hanging between your legs.','Soft knees. Push your hips straight back and let the weight lower toward the floor with a flat back.','Stand up by squeezing your butt and pushing your hips forward.'],avoid:'Squatting down. The knees barely bend; the hips do the work.',like:'Hip Hinge'},
+ 'Wall Sit':{n:'Hamstring Bridge',reps:['12','10/leg','15','12'],sv:['Feet farther out than a normal bridge, bodyweight','Single-leg, feet farther out','Both feet, a 15 on the hips','Both feet, a 30 on the hips'],yt:'hamstring glute bridge feet far',steps:['Lie on your back and put your feet farther from your butt than a normal bridge, knees only a little bent.','Press through your heels and lift your hips. You will feel the back of the thighs and the bottom of the butt.','Lower and repeat.'],avoid:'Pushing through the toes. Heels only.',like:'Glute Bridge'},
+ 'Bulgarian Split Squat':{n:'Single-Leg Romanian Deadlift',reps:['10/leg','10/leg','10/leg','10/leg'],sv:['Hand on the wall, bodyweight','Hand on the wall, a 10 in the other hand','Hand on the wall, a 15 in the other hand','Hand on the wall, a 30 in the other hand'],yt:'single leg romanian deadlift hand on wall',steps:['Stand next to a wall with one hand on it. Weight on the leg closest to the wall, knee soft.','Push your hips back and let the other leg float straight back as your chest lowers, back flat.','Stand back up by squeezing the butt of the standing leg. All reps on one side, then switch.'],avoid:'Rounding the back or bending the standing knee a lot.',like:'Hip Hinge'},
+ 'Stair Step-up':{n:'Romanian Deadlift',reps:['12','12','10','12'],sv:['Two 10s','Two 15s','Both 30s on the bar','Both 30s on the bar, more reps'],yt:'dumbbell romanian deadlift women glutes',steps:['Stand with feet hip-width, a dumbbell in each hand in front of your thighs, knees slightly bent.','Push your hips straight back and slide the weights down your legs to about mid-shin, back flat.','Squeeze your butt and push your hips forward to stand tall.'],avoid:'Rounding the back, or bending the knees into a squat.',like:'Hip Hinge'}};
+const kneeOn=()=>S.knee!==false;
+(function applyKnee(){if(!kneeOn())return;const all=DAYS.flatMap(d=>d.ex),find=n=>all.find(e=>e.n===n);
+  const animOf={'Glute Bridge':(find('Glute Bridge')||{}).anim,'Hip Hinge':(find('Hip Hinge')||{}).anim};
+  DAYS.forEach(d=>d.ex.forEach(e=>{const k=KNEE[e.n];if(!k)return;e.orig=e.n;e.n=k.n;e.reps=k.reps;e.sv=k.sv;e.yt=k.yt;e.steps=k.steps;e.avoid=k.avoid;if(k.like&&animOf[k.like])e.anim=animOf[k.like];e.knee=1}))})();
 const SEASONS=[
  {n:'Foundation',i:'🌱',w:'Weeks 1–13',d:'Bodyweight basics. Learn every move, build the habit, wake the glutes up.'},
  {n:'Build',i:'🔥',w:'Weeks 14–26',d:'Harder bodyweight: slow lowering, pauses, single-leg moves and ankle bands.'},
@@ -2195,7 +2212,12 @@ $('#stPause').onclick=()=>{if(stIdx>=stList.length){closeStretch();return}stPaus
 $('#stSkip').onclick=()=>{if(stIdx>=stList.length){closeStretch();return}if(stIdx<stList.length-1){stIdx++;stShow()}else stFinish()};
 renderStretchCard();
 (function(){if(window.HUSBAND_ONLY||(S.boostVer||0)>=2)return;S.boost=2;S.boostVer=2;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}})();
-window.gameReady=true;setTimeout(gapNag,2500);
+window.gameReady=true;
+function renderKneeRow(){const b=$('#kneeRow');if(!b)return;const on=kneeOn();b.innerHTML=`<span style="font-size:22px">🦵</span><div><b>Knee-friendly mode</b><small>${on?'Knee-heavy moves are swapped for hip moves that work the glutes just as hard.':'Knees hurting? Turn this on to swap squats, lunges and step-ups for hip moves.'}</small></div><span class="kSw ${on?'on':''}">${on?'ON':'OFF'}</span>`}
+$('#kneeRow').addEventListener('click',()=>{const on=kneeOn();enqueue(ov=>{ov.innerHTML=`<div class="ovc"><span class="big">🦵</span><h2>${on?'Turn off':'Turn on'} knee-friendly mode?</h2><p class="muted">${on?'Squats, lunges, wall sits and step-ups come back.':'Squats, lunges, wall sits and step-ups get swapped for hip moves that work the glutes just as hard.'} Your progress stays the same.</p><button class="btn wide" id="kYes">Yes, ${on?'turn off':'turn on'}</button><button class="btn ghost wide" data-close>Cancel</button></div>`;ov.querySelector('#kYes').onclick=()=>{S.knee=!on;save();setTimeout(()=>location.reload(),150)}})});
+renderKneeRow();
+(function(){if(window.HUSBAND_ONLY||S.buildVer)return;S.buildVer=1;S.fuel.g='build';try{loadFuelInputs();calcFuel(true)}catch(e){save()}})();
+setTimeout(gapNag,2500);
 try{rerenderAll()}catch(e){console.error(e)}
 try{if(!window.HUSBAND_ONLY)maybeGolden()}catch(e){}
 const hasHistory=()=>!!(S.onboarded||S.done.length||S.xp>0||S.name||Object.keys(S.sets||{}).length||S.log.length||Object.keys(S.lessons||{}).length);
@@ -2220,7 +2242,7 @@ boot().catch(e=>{console.error(e);if(window.HUSBAND_ONLY)try{openHus()}catch(_){
 <div class="upd" id="updBar" hidden><span>✨ Update ready. It installs after this workout.</span></div>
 <style>.upd{position:fixed;z-index:30;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:440px;background:var(--surface2);border:1px solid var(--mint);color:var(--fg);font-weight:700;font-size:13px;border-radius:14px;padding:10px 14px;text-align:center;box-shadow:0 10px 24px -12px #000}</style>
 <script>
-const APP_VERSION='58';
+const APP_VERSION='59';
 let swReg=null;
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
 // Updates install by themselves: quietly reload with the new version, but never in the middle of a workout or pop-up.
