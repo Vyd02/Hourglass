@@ -1,0 +1,6 @@
+PASS legacy migration: history, XP, archived partial sets
+PASS set validation, logging, undo, rest timer, progression and spacing
+PASS equipment limit, knee substitution, pain stop, recovery
+PASS beginner arms, independent glute volume, equipment, optional treadmill log/undo and locked-plan compatibility
+PASS 52-week simulation, rewards, progress, husband snapshot, no page errors
+All checks passed.
