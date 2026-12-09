@@ -1,8 +1,10 @@
+V65 local Chromium regression tests
 PASS legacy migration: history, XP, archived partial sets
 PASS set validation, logging, undo, rest timer, progression and spacing
 PASS equipment limit, knee substitution, pain stop, recovery
 PASS beginner arms, independent glute volume, equipment, optional treadmill log/undo and locked-plan compatibility
 PASS 52-week simulation, rewards, progress, husband snapshot, no page errors
 All checks passed.
+PASS V65: variant selection, set logging, immediate guidance, pain/recovery guards, quality counts and sharing, no page errors.
 PASS: opt-in data and alert privacy; no alert from opening player; first-set start; duplicate suppression; actual finish path; offline retry; history display; opt-out; no JS errors. Push transport mocked, no live service contacted.
 PASS nutrition: legacy target protection, 450 default, activity/weight changes, manual goals, persistence, low-target validation, opt-in husband snapshot, explicit recalculation, allowance adjustment, breastfeeding toggle; no JS errors.
