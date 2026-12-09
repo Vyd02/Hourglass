@@ -8,10 +8,7 @@
 <meta name="description" content="A year-long home glute and waist program for moms.">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}img{max-width:100%}[hidden]{display:none!important}
-/* husband-managed sharing: always on, switches hidden */
-.husSet .toggle,.husSet .toggle+small,#pairStop,#hgNotifyState,#hgNotifyTest,label.toggle:has(#hgShare),label.toggle:has(#hgShare)+.studio-note{display:none!important}
-</style>
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Katelyn's Hourglass</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -808,12 +805,22 @@ nav{background:var(--bg);padding-bottom:calc(10px + env(safe-area-inset-bottom,0
       <label>Age<input id="fAge" type="number" inputmode="numeric" value="25"></label>
       <label>Daily activity<select id="fAct"><option value="1.375">Mostly home</option><option value="1.55" selected>On my feet</option><option value="1.7">Very active</option></select></label>
       <label class="full toggle">Breastfeeding<input id="fBF" type="checkbox"></label>
+      <label class="full" id="bfExtraRow">Extra energy for breastfeeding (kcal/day)<input id="fBFExtra" type="number" inputmode="numeric" min="0" max="1000" step="1" value="450"><small class="muted">450 restores the original app estimate; actual needs vary. CDC generally suggests an extra 330–400 kcal/day relative to pre-pregnancy intake.</small></label>
       <div class="full"><div class="eyebrow" style="margin-bottom:6px">Goal right now</div>
         <div class="seg" id="goalSeg"><button data-g="lean">Lean down</button><button data-g="recomp" class="on">Recomp</button><button data-g="build">Build</button></div></div>
     </div>
   </div>
   <div class="card" style="display:grid;gap:16px">
     <div><div class="eyebrow">Daily target</div><div class="kcal" id="kcal">0</div><div class="muted" id="kcalNote" style="font-size:13px"></div></div>
+    <details id="fuelCustom"><summary><b>Customize calorie &amp; protein goals</b></summary>
+      <div class="form" style="margin-top:12px">
+        <label>Daily calories<input id="fManualKcal" type="number" inputmode="numeric" min="1200" max="6000" placeholder="Auto"></label>
+        <label>Daily protein (g)<input id="fManualP" type="number" inputmode="numeric" min="30" max="300" placeholder="Auto"></label>
+      </div>
+      <p class="muted" style="font-size:12px">Leave either blank for an estimate. Manual goals stay fixed until you change them. While breastfeeding, automatic calculations cannot lower your saved calorie goal. These are planning estimates, not medical prescriptions.</p>
+      <div class="row"><button class="btn" id="fuelApply">Save goals</button><button class="linkbtn" id="fuelAuto">Recalculate automatic goals</button></div>
+      <small id="fuelStatus" class="muted" role="status"></small>
+    </details>
     <div class="macros">
       <div class="mac"><div class="ring"><svg width="78" height="78"><circle class="track" cx="39" cy="39" r="32"/><circle class="bar mr" cx="39" cy="39" r="32" stroke-dasharray="201" stroke-dashoffset="201" style="stroke:var(--pink)"/></svg><b id="mP">0g</b></div><small>Protein</small></div>
       <div class="mac"><div class="ring"><svg width="78" height="78"><circle class="track" cx="39" cy="39" r="32"/><circle class="bar mr" cx="39" cy="39" r="32" stroke-dasharray="201" stroke-dashoffset="201" style="stroke:var(--gold)"/></svg><b id="mC">0g</b></div><small>Carbs</small></div>
@@ -1150,25 +1157,35 @@ $('#seasonChips').addEventListener('click',e=>{const b=e.target.closest('.chip')
 
 // ===== Fuel
 function syncWeight(){const L=(S.log||[]).filter(x=>!x.ex&&x.w>0).sort((a,b)=>a.date.localeCompare(b.date)),l=L[L.length-1];if(l&&S.fuel&&S.fuel.w!==l.w){S.fuel.w=l.w;return true}return false}
-function loadFuelInputs(){const sw=syncWeight();const F=S.fuel;if(sw)setTimeout(()=>calcFuel(true),0);$('#fWeight').value=F.w;$('#fHeight').value=F.h;$('#fAge').value=F.a;$('#fAct').value=F.act;$('#fBF').checked=F.bf;
+function fuelNum(v,min,max){const n=Number(v);return v!==''&&v!=null&&Number.isFinite(n)&&n>=min&&n<=max?Math.round(n):null}
+function normalizeFuel(){const F=S.fuel;F.bfExtra=fuelNum(F.bfExtra,0,1000)??450;F.manualKcal=fuelNum(F.manualKcal,1200,6000);F.manualP=fuelNum(F.manualP,30,300);if(F.bf&&F.manualKcal!=null&&F.manualKcal<1800)F.manualKcal=null;return F}
+function loadFuelInputs(){syncWeight();const F=normalizeFuel();$('#fWeight').value=F.w;$('#fHeight').value=F.h;$('#fAge').value=F.a;$('#fAct').value=F.act;$('#fBF').checked=F.bf;$('#fBFExtra').value=F.bfExtra;$('#bfExtraRow').hidden=!F.bf;$('#fManualKcal').value=F.manualKcal??'';$('#fManualP').value=F.manualP??'';
   $$('#goalSeg button').forEach(b=>b.classList.toggle('on',b.dataset.g===F.g))}
-function calcFuel(persist){
-  const F=S.fuel;
+function calcFuel(persist,resetGuard=false){
+  const F=normalizeFuel(),wasBF=F.bf,oldKcal=Number(S.fuelOut?.kcal)||0;
   F.w=+$('#fWeight').value||150;F.h=+$('#fHeight').value||64;F.a=+$('#fAge').value||25;F.act=$('#fAct').value;F.bf=$('#fBF').checked;
-  const kg=F.w*0.4536,cm=F.h*2.54,bmr=10*kg+6.25*cm-5*F.a-161,tdee=bmr*(+F.act)+(F.bf?365:0);
-  const adj={lean:F.bf?0:-400,recomp:0,build:250}[F.g];
+  F.bfExtra=fuelNum($('#fBFExtra').value,0,1000)??F.bfExtra;$('#fBFExtra').value=F.bfExtra;$('#bfExtraRow').hidden=!F.bf;
+  if(F.bf&&F.manualKcal!=null&&F.manualKcal<1800){F.manualKcal=null;$('#fManualKcal').value='';$('#fuelStatus').textContent='Lower manual goal cleared for breastfeeding mode.'}
+  const kg=F.w*0.4536,cm=F.h*2.54,bmr=10*kg+6.25*cm-5*F.a-161,tdee=bmr*(+F.act)+(F.bf?F.bfExtra:0);
+  const adj={lean:F.bf?0:-400,recomp:0,build:250}[F.g]??0;
   let kcal=Math.round((tdee+adj)/10)*10;
-  let note={lean:'Gentle deficit: about 0.5–1 lb a week while keeping strength.',recomp:'Maintenance: may support gradual body recomposition, especially for beginners.',build:'Small surplus: may support muscle growth; individual needs vary.'}[F.g];
-  if(F.bf){note='Breastfeeding: estimated extra 365 kcal/day (usual range 330–400). Rough energy estimate, not a prescription. Needs vary. Discuss intentional weight loss with a clinician or dietitian; no calorie floor guarantees milk supply.'}
-  const p=Math.round(F.w*.8),f=Math.round(kcal*0.27/9),c=Math.max(0,Math.round((kcal-p*4-f*9)/4));
-  animNum($('#kcal'),kcal,'');$('#kcalNote').textContent=note+` Maintenance is about ${Math.round(tdee).toLocaleString()} kcal.`;
+  let note={lean:'Gentle estimated deficit.',recomp:'Estimated maintenance: may support gradual recomposition.',build:'Small estimated surplus: may support muscle growth.'}[F.g]||'';
+  if(F.bf){kcal=Math.max(kcal,1800);const floor=resetGuard?0:Math.max(Number(F.bfProtected)||0,wasBF?oldKcal:0);if(F.manualKcal==null)kcal=Math.max(kcal,floor);note=`Breastfeeding: +${F.bfExtra} kcal estimate; no automatic deficit. ${F.g==='build'?'Build adds 250 kcal. ':''}${floor>tdee+adj&&F.manualKcal==null?'Previous calorie target protected. ':''}The 1,800 app floor is not a guarantee of adequate intake or milk supply.`}else F.bfProtected=null;
+  if(F.manualKcal!=null){kcal=F.manualKcal;note+=' Manual calorie goal active.'}
+  if(F.bf)F.bfProtected=kcal;
+  let p=F.manualP??Math.round(F.w*.8),f=Math.round(kcal*0.27/9);
+  if(p*4+f*9>kcal){p=Math.round(F.w*.8);if(p*4+f*9>kcal)p=Math.max(1,Math.floor((kcal-f*9)/4));note+=' Protein override does not fit these calories; estimated protein shown instead.'}
+  const c=Math.max(0,Math.round((kcal-p*4-f*9)/4));
+  animNum($('#kcal'),kcal,'');$('#kcalNote').textContent=note+` Estimated maintenance: ${Math.round(tdee).toLocaleString()} kcal. Eat enough to support energy, milk supply and recovery; needs vary.`;
   const tot=p*4+c*4+f*9;
   [[p*4,'#mP',p],[c*4,'#mC',c],[f*9,'#mF',f]].forEach(([cal,id,g],i)=>{$$('.mr')[i].style.strokeDashoffset=201*(1-cal/tot);animNum($(id),g,'g')});
-  S.fuelOut={kcal,p,c,f};S.pTarget=p;S.wTarget=F.bf?128:96;renderTank();if(persist)save();
+  S.fuelOut={kcal,p,c,f,manualKcal:F.manualKcal!=null,manualP:F.manualP!=null,bfExtra:F.bf?F.bfExtra:0};S.pTarget=p;S.wTarget=F.bf?128:96;renderTank();if(persist)save();
 }
+$('#fuelApply').onclick=()=>{const F=normalizeFuel(),k=$('#fManualKcal').value,p=$('#fManualP').value,K=fuelNum(k,F.bf?1800:1200,6000),P=fuelNum(p,30,300),status=$('#fuelStatus');if((k!==''&&K==null)||(p!==''&&P==null)){status.textContent=F.bf?'Enter calories 1800–6000 and protein 30–300 g, or leave blank. These bounds are not a personal recommendation.':'Enter calories 1200–6000 and protein 30–300 g, or leave blank.';return}if(P!=null&&P*4>0.73*(K??S.fuelOut.kcal)){status.textContent='Protein does not fit the selected calories and fat estimate.';return}if(F.bf&&K!=null&&K<S.fuelOut.kcal&&!confirm('Lower your calorie goal? Breastfeeding and muscle growth require adequate energy. Only change this if it suits your individual needs.'))return;F.manualKcal=K;F.manualP=P;ACT='Nutrition goals updated';calcFuel(true);status.textContent='Goals saved.'};
+$('#fuelAuto').onclick=()=>{const F=normalizeFuel();if(!confirm('Clear manual goals and recalculate from your current settings? This may lower your calorie target.'))return;F.manualKcal=null;F.manualP=null;F.bfProtected=null;$('#fManualKcal').value='';$('#fManualP').value='';ACT='Automatic nutrition goals recalculated';calcFuel(true,true);$('#fuelStatus').textContent='Automatic goals recalculated.'};
 function animNum(el,to,suf){const from=parseInt(el.textContent.replace(/\D/g,''))||0,t0=performance.now();
   const step=t=>{const k=Math.min(1,(t-t0)/700),v=Math.round(from+(to-from)*(1-Math.pow(1-k,3)));el.textContent=v.toLocaleString()+suf;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
-['#fWeight','#fHeight','#fAge','#fAct','#fBF'].forEach(s=>$(s).addEventListener('change',()=>calcFuel(true)));
+['#fWeight','#fHeight','#fAge','#fAct','#fBF','#fBFExtra'].forEach(s=>$(s).addEventListener('change',()=>calcFuel(true)));
 $('#goalSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.fuel.g=b.dataset.g;$$('#goalSeg button').forEach(x=>x.classList.toggle('on',x===b));calcFuel(true)});
 function renderTank(){
   const p=S.pTarget||128,w=S.wTarget||96;
@@ -1562,7 +1579,7 @@ const LESSONS=[
 ['Steps are a secret weapon','Everyday movement burns more than most people think and does not hurt recovery. 8,000+ steps a day, stroller walks included, speeds up fat loss without extra workouts.','Which counts toward daily steps?',['Stroller walks','Only treadmill cardio','Sitting and stretching']],
 ['Beating a plateau','Stalls are normal. Check the basics first: sleep, protein, steps, and whether reps are still climbing. Then change one thing, like adding pauses or tightening snacks, and give it two weeks.','During a plateau, change…',['One thing, for two weeks','Everything at once','Nothing, just quit']],
 ['Your cycle and training','After a baby, periods can take months to return, especially while breastfeeding. When they do, energy and water weight swing during the month. Expect the scale to bounce a few pounds and train by feel on low days.','A 3-lb jump the week before a period is usually…',['Water','Fat','Lost muscle']],
-['Dieting while breastfeeding','Making milk uses roughly 400–500 extra calories a day. Losing about 1 lb a week or less is generally considered safe; crash diets can hurt supply and energy. That is why the app keeps calories at 1,800 or more with breastfeeding on.','A safe pace while breastfeeding is about…',['1 lb a week or less','5 lb a week','No food after 3pm']],
+['Dieting while breastfeeding','Breastfeeding increases energy needs, commonly by 330–400 calories daily relative to pre-pregnancy intake. Needs vary. Hourglass restores its original 450 calorie estimate, allows adjustment, and avoids automatic calorie deficits. The app floor is not a guarantee of adequate intake. Discuss intentional weight loss with a clinician or dietitian.','What should guide nutrition while breastfeeding?',['Adequate energy and individual needs','Rapid weight loss','Skipping meals']],
 ['Habit stacking','Attach workouts to something that already happens: right after the baby goes down for the morning nap, or right after coffee. A set time and place beats waiting for motivation.','Habit stacking means…',['Attaching a new habit to an existing one','Doing five workouts at once','Stacking weight plates']],
 ['Halfway check','Six months in. Compare day-one photos with now, take new measurements, and notice what is easier: stairs, the car seat, getting off the floor. Then pick one goal for the second half.','The best way to see six months of progress is…',['Side-by-side photos and measurements','The scale only','Asking strangers']],
 ['Adding weight the right way','When dumbbells come in, drop the reps a little and keep perfect form. Only go heavier after hitting the top of the rep range on every set. Light weight with great form beats heavy weight with sloppy form.','When should you add weight?',['After hitting the top reps on every set','Every workout no matter what','Whenever you feel like it']],
@@ -1634,8 +1651,8 @@ const FAQ=[
  {c:'Nutrition',i:'🥩',q:[
   ["What if I don't eat much meat?", "Eggs, Greek yogurt, cottage cheese, protein shakes, tofu, lentils, beans and edamame all count. Pair beans or lentils with rice for a complete protein."],
   ["Is it bad to eat late at night?", "The total for the day matters more than the clock. If late snacks push you over your calories, swap them for a high-protein one like Greek yogurt or cottage cheese."],
-  ["What do I eat on rest days?", "Same protein, slightly fewer carbs. Muscles do their rebuilding on rest days, so protein matters just as much."],
-  ['How much protein do I need?','About 0.7–1 gram per pound of body weight a day. The Fuel tab calculates your exact number. Spread it across meals: 25–40 grams each.'],
+  ["What do I eat on rest days?", "Keep protein and overall energy adequate on rest days too. Muscles recover between workouts; there is no need to automatically cut carbs or calories."],
+  ['How much protein do I need?','About 0.7–1 gram per pound of body weight a day. The Fuel tab estimates a starting target; you can customize it. Spread it across meals: 25–40 grams each.'],
   ['Do I have to count calories?','Not forever. Use the Fuel numbers for a few weeks to learn portions, then switch to simple habits: protein at every meal, a fist of carbs, half the plate vegetables or fruit.'],
   ['What should I eat before and after a workout?','Something light 1–2 hours before, like yogurt or toast with peanut butter. Within a couple of hours after, a meal with protein and carbs, like chicken and rice or eggs and toast.'],
   ['Are cheat meals OK?','Yes. One meal never ruins progress. Aim for about 80–90% whole foods and enjoy the rest without guilt.'],
@@ -1643,7 +1660,7 @@ const FAQ=[
   ['What are easy high-protein snacks?','Greek yogurt, cottage cheese, string cheese, hard-boiled eggs, tuna pouches, jerky, protein shakes, edamame.']]},
  {c:'Breastfeeding',i:'🍼',q:[
   ['Will working out hurt my milk supply?','Moderate exercise does not reduce supply. The things that can hurt supply are under-eating and dehydration, so keep calories and water up.'],
-  ['Can I lose weight while breastfeeding?','Yes, slowly. Around 1 lb a week or less is generally considered safe. The app keeps your calories at 1,800 or higher when breastfeeding is checked.'],
+  ['Can I lose weight while breastfeeding?','Energy needs vary. Hourglass avoids automatic deficits while breastfeeding. If you want to lose weight, discuss an individual plan with a clinician or dietitian, especially if energy or milk supply changes.'],
   ['Is protein powder OK while breastfeeding?','Generally yes for basic whey or plant protein without added herbs or stimulants. Pick a third-party tested brand and check with your doctor.'],
   ['How much water while breastfeeding?','More than usual. A glass every time you feed the baby is an easy rule, and the app raises your water goal when breastfeeding is checked.']]},
  {c:'Soreness & recovery',i:'🛁',q:[
@@ -2096,10 +2113,9 @@ $('#hgNotify').onchange=e=>{const a=alertPrefs();if(e.target.checked&&!S.pair){e
 $('#hgNotifyTest').onclick=async()=>{const a=alertPrefs();if(!a.enabled||!S.pair)return;try{await sendAlert(a.topic,'test');toast('Test accepted by notification service. Check his phone.')}catch(e){toast('Test not sent. Check your internet connection.')}};
 window.addEventListener('online',flushWorkoutAlerts);document.addEventListener('visibilitychange',()=>{if(!document.hidden)flushWorkoutAlerts()});setInterval(flushWorkoutAlerts,30000);
 function livePush(now){if(window.HUSBAND_ONLY||!LIVE||!S.pair)return;clearTimeout(pushT2);pushT2=setTimeout(async()=>{
-  try{enforceHus();const r=await fetch(fbPath(S.pair),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(husbandSnap(1))});if(r.ok){lastPush=Date.now();S.pairSync=lastPush;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}renderPairState()}}catch(e){}},now?0:2500)}
+  try{const r=await fetch(fbPath(S.pair),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(husbandSnap(1))});if(r.ok){lastPush=Date.now();S.pairSync=lastPush;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}renderPairState()}}catch(e){}},now?0:2500)}
 window.addEventListener('online',()=>livePush(true));
-function enforceHus(){if(window.HUSBAND_ONLY)return;const g=hg();g.fullShare=true;g.share=true;const a=alertPrefs();if(S.pair&&!(a.enabled&&notifyTopic(a.topic))){try{a.enabled=true;a.topic=makeAlertTopic();a.events={};a.last=0}catch(e){a.enabled=false}}}
-function renderPairState(){enforceHus();const el=$('#pairState');if(!el)return;
+function renderPairState(){const el=$('#pairState');if(!el)return;
   $('#hgFullShare').checked=hg().fullShare===true;$('#pairStop').hidden=!S.pair;
   const a=alertPrefs();$('#hgNotify').checked=!!(S.pair&&a.enabled);$('#hgNotify').disabled=!S.pair;$('#hgNotifyTest').hidden=!(S.pair&&a.enabled);const ns=$('#hgNotifyState');ns.hidden=!(S.pair&&a.enabled);ns.textContent='Alerts enabled · '+Object.values(a.events||{}).filter(x=>x.status==='pending').length+' pending'+(a.last?' · last accepted '+ago(a.last):'')+'. He must subscribe from Husband View.';
   if(!LIVE){el.hidden=true;return}el.hidden=false;
@@ -2218,7 +2234,7 @@ if(!window._calNav)window._calNav=1,document.addEventListener('click',e=>{const 
     h+=sec('Workout history',d.dd.length?d.dd.slice(-15).reverse().map(x=>`<div class="hEx"><span>${dayLbl(x[0])}</span><small>${x[1]}</small></div>`).join(''):'<p class="muted" style="font-size:13px;margin:4px 0 0">None yet.</p>')}
   if(d.pp||F){const fu=d.fu||{},gN={lean:'Lean down',recomp:'Recomp',build:'Build'}[fu.g]||'';
     h+=sec("Today's fuel",(d.pp?`<div class="hEx"><span>🥩 Protein</span><small>${d.pp[0]}/${d.pp[1]} g</small></div>${bar(d.pp[0],d.pp[1],'var(--pink)')}<div class="hEx" style="margin-top:8px"><span>💧 Water</span><small>${d.pp[2]}/${d.pp[3]} oz</small></div>${bar(d.pp[2],d.pp[3],'#4cc9f0')}`:'<p class="muted" style="font-size:13px;margin:4px 0">Nothing logged today yet.</p>')+
-      (F?`<div class="muted" style="font-size:13px;margin-top:10px">Plan: ${gN}${fu.kcal?` · ${fu.kcal.toLocaleString()} kcal · P ${fu.p}g / C ${fu.c}g / F ${fu.f}g`:''}${fu.bf?' · breastfeeding':''}<br>Protein goal hit on ${d.pd} days · water goal on ${d.wdy} days</div>`:''))}
+      (F?`<div class="muted" style="font-size:13px;margin-top:10px">Plan: ${gN}${fu.kcal?` · ${fu.kcal.toLocaleString()} kcal · P ${fu.p}g / C ${fu.c}g / F ${fu.f}g`:''}${fu.bf?' · breastfeeding':''}${fu.manualKcal?' · custom calories':''}${fu.manualP?' · custom protein':''}<br>Protein goal hit on ${d.pd} days · water goal on ${d.wdy} days</div>`:''))}
   h+=sec('Measurements',(lastC?`<div class="muted" style="font-size:13.5px;margin:4px 0 8px">Latest ${lastC[0]}: waist ${lastC[2]}", hips ${lastC[3]}"${lastC[1]?`, ${lastC[1]} lb`:''} · ratio ${(lastC[2]/lastC[3]).toFixed(2)}${firstC&&d.lg.length>1?`<br>Since ${firstC[0]}: waist ${(lastC[2]-firstC[2]<=0?'−':'+')+Math.abs(lastC[2]-firstC[2]).toFixed(2)}", hips ${(lastC[3]-firstC[3]>=0?'+':'−')+Math.abs(lastC[3]-firstC[3]).toFixed(2)}"${lastC[1]&&firstC[1]?`, weight ${(lastC[1]-firstC[1]<=0?'−':'+')+Math.abs(lastC[1]-firstC[1]).toFixed(1)} lb`:''}`:''}</div>`:'<p class="muted" style="font-size:13px;margin:4px 0">No check-ins yet.</p>')+
     `<div class="legend" style="margin-bottom:4px"><span><i style="background:#ff8f6b"></i>Hips</span><span><i style="background:#5ee6b5"></i>Waist</span></div>`+husTrend(d.lg)+
     (F&&d.lg.length?`<div style="overflow-x:auto;margin-top:8px"><table><thead><tr><th>Date</th><th>Wt</th><th>Waist</th><th>Hips</th></tr></thead><tbody>${d.lg.slice().reverse().map(x=>`<tr><td>${x[0].slice(5)}</td><td>${x[1]||'–'}</td><td>${x[2]}"</td><td>${x[3]}"</td></tr>`).join('')}</tbody></table></div>`:''));
@@ -2338,7 +2354,7 @@ async function boot(){
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
   const saved=await idbLoad();
   if(saved&&(saved.ts||0)>(S.ts||0)){S=Object.assign(S,saved);if(!saved.hg)delete S.hg;migrateAdaptive();dayRoll();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};rerenderAll()}
-  try{await Promise.race([initCaps(),new Promise(r=>setTimeout(r,4000))])}catch(e){}booted=true;try{enforceHus();if(S.pair){save();livePush(true)}}catch(e){};
+  try{await Promise.race([initCaps(),new Promise(r=>setTimeout(r,4000))])}catch(e){}booted=true;
   if(window._husNow||(!hasHistory()&&loadHus())){openHus();return}
   if(hasHistory()){if(!S.onboarded)S.onboarded=1;save()}else onboard();flushWorkoutAlerts();
 }
