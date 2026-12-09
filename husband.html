@@ -882,6 +882,12 @@ nav{background:var(--bg);padding-bottom:calc(10px + env(safe-area-inset-bottom,0
     <div class="husSet"><b>💌 Husband view</b><small class="muted">Send your husband a link once. His phone then shows your progress and updates by itself. He can only look. Nothing on your phone changes.</small>
       <button class="btn ghost" id="husSend">Send link to husband</button>
       <div class="muted pairSt" id="pairState" hidden></div>
+      <label class="toggle">Share detailed fitness history<input id="hgFullShare" type="checkbox"></label>
+      <small class="muted">Optional: share every recorded exercise set, load, reps, effort, form, training settings, recovery check-ins and treadmill walks. Body measurements and nutrition targets are controlled separately in Strength journal. Only enable if you want this information shared. The existing live service uses a private pairing link, not verified account login; anyone with the link may be able to view it. Previously downloaded copies cannot be recalled.</small>
+      <label class="toggle">Send workout alerts to husband<input id="hgNotify" type="checkbox"></label>
+      <small class="muted">Optional: send a generic start and finish alert through ntfy.sh, a third-party service. A random unlisted topic is used, but it is not an authenticated private channel. No names, weights, reps, measurements or pairing links are sent. Turn off anytime.</small>
+      <div id="hgNotifyState" class="muted" hidden></div><button class="btn ghost sm" id="hgNotifyTest" hidden>Send test alert</button>
+      <button class="btn ghost" id="pairStop" hidden>Stop live sharing</button>
       <div id="husOut" hidden style="display:grid;gap:6px"><textarea id="husOutTxt" rows="3" readonly></textarea></div>
       <button class="linkbtn" id="husMine" style="justify-self:start">I'm the husband: open her link</button>
       <div id="husIn" hidden style="display:grid;gap:6px"><textarea id="husInTxt" rows="3" placeholder="Paste the link she sent you"></textarea><button class="btn" id="husInGo">Open her progress</button></div>
@@ -1073,7 +1079,7 @@ $('#exList').addEventListener('click',ev=>{
   if(!load||!Number.isInteger(reps)||reps<1||reps>100||rr===''||!form){toast('Enter actual resistance, reps, RIR and form first');return}
   detail={load,reps,rir:+rr,form,cap:card.querySelector('[data-cap]').checked};}
  lockPlan();S.sets[k]=S.sets[k]||{};S.sets[k][i]=j<cur?j:j+1;
- const r=recordFor(ex,i);if(j<cur){r.sets.splice(j);stopTimer()}else{r.sets[j]=detail||{completed:true};r.time=Date.now();r.date=today();if(ex.rest)startTimer(ex.rest)}
+ const r=recordFor(ex,i);if(j<cur){r.sets.splice(j);stopTimer()}else{r.sets[j]=detail||{completed:true};r.time=Date.now();r.date=today();if(ex.rest)startTimer(ex.rest);queueWorkoutAlert(k,"start")}
  const ak=k+'-'+i;if(S.sets[k][i]>(S.awarded[ak]||0)){const gain=S.sets[k][i]-(S.awarded[ak]||0);S.awarded[ak]=S.sets[k][i];if(!S.daily.wid||S.daily.wid!==k&&S.done.includes(S.daily.wid))newRound(k);S.daily.sets+=gain;S.stats.sets+=gain;sfx('pop');buzz(15);setFX(ev,S.sets[k][i]>=n);rollDrop('set',.1);gainXP(10*gain+(S.sets[k][i]>=n?25:0),ev)}else save();
  const scroll=$('#pBody').scrollTop;renderToday();if(playerOpen())$('#pBody').scrollTop=scroll;
 });
@@ -1102,7 +1108,7 @@ $('#finishBtn').addEventListener('click',()=>{
     if(!got){toast("No completed sets to count. Choose recovery instead.");return}
     const needSets=Math.ceil(tot*.75);
     if(got<needSets){toast(`Finish ${needSets-got} more set${needSets-got===1?'':'s'} to count this workout`);buzz(60);return}
-    if(S.doneDates.filter(o=>o.d===today()).length>=2){toast('2 workouts already count today. Rest is part of the plan 💤');return}stopTimer();ACT='Workout finished';S.done.push(sid());S.doneDates.push({id:sid(),d:today()});BATCH=1;confetti();sfx('win');buzz([60,40,60]);rollDrop('workout');gainXP(100);
+    if(S.doneDates.filter(o=>o.d===today()).length>=2){toast('2 workouts already count today. Rest is part of the plan 💤');return}stopTimer();ACT='Workout finished';S.done.push(sid());S.doneDates.push({id:sid(),d:today()});queueWorkoutAlert(sid(),'finish');BATCH=1;confetti();sfx('win');buzz([60,40,60]);rollDrop('workout');gainXP(100);
     {const wn=wkWorkouts();toast(wn>=3?`${wn} this week. That's how glutes grow 🍑`:`${wn} of 3 this week. ${3-wn} more to stay on track`)}
     advanceAdaptive();save();
     BATCH=0;openLoot(PEND.splice(0))}
@@ -2075,18 +2081,32 @@ const FB_URL=(window.HG_FB_URL||'https://hourglass-6232a-default-rtdb.firebaseio
 const newCode=()=>{const a=new Uint8Array(24);crypto.getRandomValues(a);return Array.from(a,b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('')};
 const fbPath=c=>`${FB_URL}/couples/${c}/snap.json`;
 let pushT2=null,lastPush=0;
-function livePush(now){if(!LIVE||!S.pair)return;clearTimeout(pushT2);pushT2=setTimeout(async()=>{
+// Optional generic phone push; topic is independent of the fitness-data pairing key.
+const notifyTopic=t=>typeof t==='string'&&/^hourglass-[a-f0-9]{48}$/.test(t);
+function alertPrefs(){return hg().alerts||(hg().alerts={enabled:false,topic:'',events:{}})}
+function makeAlertTopic(){return 'hourglass-'+Array.from(crypto.getRandomValues(new Uint8Array(24)),x=>x.toString(16).padStart(2,'0')).join('')}
+let alertBusy=false;
+function queueWorkoutAlert(k,kind){if(window.HUSBAND_ONLY||!S.pair)return;const a=alertPrefs();if(!a.enabled||!notifyTopic(a.topic))return;a.events=a.events||{};const id=k+':'+kind;if(a.events[id])return;a.events[id]={kind,at:Date.now(),status:'pending'};save();flushWorkoutAlerts()}
+async function sendAlert(topic,kind){const msg={start:'Workout started — time to cheer her on!',finish:'Workout completed — celebrate her effort!',test:'Your Hourglass workout alerts are connected.'}[kind];if(!msg||!notifyTopic(topic))throw Error('Invalid alert');const r=await fetch('https://ntfy.sh/'+topic,{method:'POST',headers:{'Content-Type':'text/plain','Title':'Hourglass','Cache':'no'},body:msg,cache:'no-store',keepalive:true});if(!r.ok)throw Error('Alert not accepted')}
+async function flushWorkoutAlerts(){if(alertBusy||window.HUSBAND_ONLY||!S.pair||!booted)return;const a=alertPrefs();if(!a.enabled||!notifyTopic(a.topic))return;alertBusy=true;try{for(const [id,v] of Object.entries(a.events||{})){if(v.status!=='pending')continue;if(!a.enabled||alertPrefs()!==a||!S.pair)break;if(Date.now()-v.at>86400000){v.status='expired';save();continue}try{await sendAlert(a.topic,v.kind);if(alertPrefs()===a&&a.enabled){v.status='sent';a.last=Date.now();save()}}catch(e){break}}}finally{alertBusy=false;renderPairState()}}
+$('#hgNotify').onchange=e=>{const a=alertPrefs();if(e.target.checked&&!S.pair){e.target.checked=false;toast('Connect your husband first.');return}a.enabled=e.target.checked;if(a.enabled){try{a.topic=makeAlertTopic();a.events={};a.last=0}catch(_){a.enabled=false;toast('Could not create an alert channel.')}}else{a.topic='';a.events={};a.last=0}save();renderPairState();livePush(true)};
+$('#hgNotifyTest').onclick=async()=>{const a=alertPrefs();if(!a.enabled||!S.pair)return;try{await sendAlert(a.topic,'test');toast('Test accepted by notification service. Check his phone.')}catch(e){toast('Test not sent. Check your internet connection.')}};
+window.addEventListener('online',flushWorkoutAlerts);document.addEventListener('visibilitychange',()=>{if(!document.hidden)flushWorkoutAlerts()});setInterval(flushWorkoutAlerts,30000);
+function livePush(now){if(window.HUSBAND_ONLY||!LIVE||!S.pair)return;clearTimeout(pushT2);pushT2=setTimeout(async()=>{
   try{const r=await fetch(fbPath(S.pair),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(husbandSnap(1))});if(r.ok){lastPush=Date.now();S.pairSync=lastPush;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}renderPairState()}}catch(e){}},now?0:2500)}
 window.addEventListener('online',()=>livePush(true));
 function renderPairState(){const el=$('#pairState');if(!el)return;
+  $('#hgFullShare').checked=hg().fullShare===true;$('#pairStop').hidden=!S.pair;
+  const a=alertPrefs();$('#hgNotify').checked=!!(S.pair&&a.enabled);$('#hgNotify').disabled=!S.pair;$('#hgNotifyTest').hidden=!(S.pair&&a.enabled);const ns=$('#hgNotifyState');ns.hidden=!(S.pair&&a.enabled);ns.textContent='Alerts enabled · '+Object.values(a.events||{}).filter(x=>x.status==='pending').length+' pending'+(a.last?' · last accepted '+ago(a.last):'')+'. He must subscribe from Husband View.';
   if(!LIVE){el.hidden=true;return}el.hidden=false;
   el.innerHTML=S.pair?`<span class="liveDot"></span> Live sharing is on${S.pairSync?` · synced ${ago(S.pairSync)}`:''}`:'Tap the button above to connect your husband.'}
-document.addEventListener('click',async e=>{if(!e.target.closest('#pairStop'))return;const c=S.pair;S.pair=null;S.pairSync=0;save();renderPairState();toast('Live sharing stopped');
-  if(LIVE&&c){try{await fetch(fbPath(c),{method:'DELETE'})}catch(e){}}});
+$('#hgFullShare').onchange=e=>{hg().fullShare=e.target.checked;save();if(S.pair)livePush(true);};
+document.addEventListener('click',async e=>{if(!e.target.closest('#pairStop'))return;const c=S.pair;clearTimeout(pushT2);S.pair=null;S.pairSync=0;hg().fullShare=false;hg().alerts={enabled:false,topic:'',events:{}};save();renderPairState();toast('Live sharing stopped on this phone');
+  if(LIVE&&c){try{const r=await fetch(fbPath(c),{method:'DELETE'});if(!r.ok)throw Error('delete');}catch(e){toast('Could not remove remote copy. Reconnect and contact service administrator.')}}});
 // his phone: watch her progress live
 let husES=null,husPoll=null;
 function husLiveStart(){const c=(()=>{try{return localStorage.getItem(PKEY)}catch(e){return null}})();if(!LIVE||!c)return;husLiveStop();
-  const got=d=>{if(d&&d.v===1){keepHus(d);if(!$('#hus').hidden&&!document.activeElement?.closest('#hus textarea, #hus select'))openHus(true)}};
+  const got=d=>{if(d===null){try{localStorage.removeItem(HKEY)}catch(e){}if(!$('#hus').hidden){$('#husBody').innerHTML='<div class="hc"><h3>Live sharing is not available</h3><p class="muted">Ask her to share again if she chooses.</p></div>';}return}if(d&&d.v===1){keepHus(d);if(!$('#hus').hidden&&!document.activeElement?.closest('#hus textarea, #hus select'))openHus(true)}};
   fetch(fbPath(c)).then(r=>r.json()).then(got).catch(()=>{});
   try{husES=new EventSource(fbPath(c));
     husES.addEventListener('put',ev=>{try{const m=JSON.parse(ev.data);if(m.path==='/')got(m.data)}catch(e){}});
@@ -2097,7 +2117,7 @@ function husLiveStop(){try{husES&&husES.close()}catch(e){}husES=null;clearInterv
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#hus').hidden)husLiveStart()});
 const b64u=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const unb64u=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return JSON.parse(decodeURIComponent(escape(atob(t))))};
-const husLink=()=>HBASE+'husband.html#h='+b64u(husbandSnap())+(LIVE&&S.pair?'&pair='+S.pair:'');
+const husLink=()=>HBASE+'husband.html#h='+b64u({...husbandSnap(),lg:[]})+(LIVE&&S.pair?'&pair='+S.pair:'');
 async function sendToHusband(){if(LIVE&&!S.pair){S.pair=newCode();save()}livePush(true);const url=husLink(),nm=S.name||'My';
   try{if(navigator.share){await navigator.share({title:'Hourglass progress',text:`${nm==='My'?'My':nm+'’s'} Hourglass progress 🍑`,url});toast('Sent 💌');return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(url);toast('Link copied. Text it to your husband 💌');return}catch(e){}
@@ -2118,6 +2138,12 @@ function husTrend(L){if(L.length<2)return '<p class="muted" style="font-size:13p
   const X=i=>pl+i*(W-pl-pr)/(L.length-1),Y=y=>pt+(hi-y)*(H-pt-pb)/(hi-lo);
   const ln=(k,c)=>`<polyline points="${L.map((x,i)=>X(i)+','+Y(x[k])).join(' ')}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${X(L.length-1)}" cy="${Y(L[L.length-1][k])}" r="4.5" fill="${c}"/>`;
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${[lo,hi].map(y=>`<text x="${pl-6}" y="${Y(y)+4}" text-anchor="end" font-size="10" fill="var(--muted)">${y}"</text>`).join('')}${ln(3,'#ff8f6b')}${ln(2,'#5ee6b5')}<text x="${X(0)}" y="${H-5}" font-size="10" fill="var(--muted)">${L[0][0].slice(5)}</text><text x="${X(L.length-1)}" y="${H-5}" font-size="10" text-anchor="end" fill="var(--muted)">${L[L.length-1][0].slice(5)}</text></svg>`}
+function detailedHusbandSnap(){
+ const H=hg(),list=v=>Array.isArray(v)?v:Object.values(v||{});
+ const records=Object.entries(H.records||{}).flatMap(([key,v])=>Object.values(v||{}).map(r=>({key,id:r.id,name:r.name,date:r.date,time:r.time,target:r.target,lo:r.lo,hi:r.hi,light:!!r.light,glute:r.glute||'',pain:!!r.pain,sets:list(r.sets).filter(x=>x&&(x.reps||x.completed)).map(x=>({load:x.load,reps:x.reps,rir:x.rir,form:x.form,cap:!!x.cap,completed:!!x.completed}))}))).sort((a,b)=>(b.time||0)-(a.time||0));
+ const plan=[0,1,2,3].map(day=>({day,ex:sessionPlan(`w${S.week}d${day}`).map(e=>({name:e.n,sets:e.sets[0],reps:e.reps[0],rest:e.rest?.[0]||e.rest||null,advice:day===S.day?adviceFor(e):''}))}));
+ return {records,plan,walks:list(H.walks).map(x=>({date:x.date,minutes:x.minutes})),readiness:Object.entries(H.readiness||{}).map(([key,x])=>({key,sleep:!!x.sleep,sore:!!x.sore,tired:!!x.tired,low:!!x.low})),rested:Object.entries(H.rested||{}).map(([key,x])=>({key,date:x.date})),level:H.level,upper:H.upperLevel||'beginner',knee:!!kneeOn()};
+}
 function husbandSnap(full){shopInit();
   const base={v:1,t:Date.now(),n:S.name||'',w:S.week,dn:S.done.length,
   wd:[0,1,2,3].map(d=>S.done.includes(`w${S.week}d${d}`)?1:0),st:weekStreak(),pt:coins(),
@@ -2127,7 +2153,7 @@ function husbandSnap(full){shopInit();
   if(!full)return base;
   const st=S.sets[sid()]||{},bal=coins(),nx=S.rewards.filter(r=>r.c>bal).sort((a,b)=>a.c-b.c)[0];
   const wid=S.daily&&S.daily.wid||sid();
-  return Object.assign(base,{full:1,active:playerOpen()&&!document.hidden,la:S.ts||Date.now(),dy:S.day,start:S.start,why:S.why||'',
+  return Object.assign(base,{detail:hg().fullShare===true?detailedHusbandSnap():null,alertTopic:alertPrefs().enabled&&S.pair&&notifyTopic(alertPrefs().topic)?alertPrefs().topic:null,full:1,active:playerOpen()&&!document.hidden,la:S.ts||Date.now(),dy:S.day,start:S.start,why:S.why||'',
     dd:S.doneDates.map(o=>[o.id,o.d]),sd:(S.stretchDays||[]).slice(-200),lg:hg().share?realLog().map(x=>[x.date,x.w||0,x.wa,x.h]):[],
     cw:{id:sid(),done:S.done.includes(sid())?1:0,ex:oldDone()?[]:activeEx().map(({e,i})=>{const n=setsFor(e,S.week);return [e.n,Math.min(st[i]||0,n),n,e.reps[stg(e,S.week)]]})},
     q:[S.done.includes(wid)?1:0,S.daily&&S.daily.prayed?1:0,S.daily&&S.daily.walked?1:0],
@@ -2135,6 +2161,19 @@ function husbandSnap(full){shopInit();
     fu:hg().share?Object.assign({g:S.fuel.g,bf:S.fuel.bf?1:0,wt:S.fuel.w},S.fuelOut||{}):{},
     pe:S.xp||0,ps:S.spent||0,rd:(S.redeemed||[]).map(r=>[r.n,r.d,r.c]),nr:nx?[nx.n,nx.c]:null,
     bdl:S.badges.slice(),fdl:Object.entries(S.finds||{}).map(([k,v])=>[k,v.n,v.shiny?1:0]),lsn:Object.entries(S.lessons||{}).map(([k,v])=>[+k,v])})}
+function husbandDetails(d,sec){
+ if(!d.detail)return sec('Detailed training history','<p class="muted">Detailed sharing is off or not yet synced. She can enable it in Progress → Settings &amp; backup → Husband view. Existing summary sharing is unchanged.</p>');
+ const a=d.detail,arr=x=>Array.isArray(x)?x:Object.values(x||{}),num=x=>Number.isFinite(+x)?+x:0,records=arr(a.records),walks=arr(a.walks),rested=arr(a.rested),ready=arr(a.readiness),key=k=>esc(String(k||'').replace(/^w(\d+)d([0-3])$/,(_,w,i)=>`Week ${w} · ${['Glutes A','Upper body','Glutes B','Optional core'][+i]}`)),recent=x=>{const g=dateGap(x.date);return g>=0&&g<7},sets=r=>arr(r.sets),hard=r=>sets(r).filter(x=>x.reps&&x.rir!=null&&+x.rir<=3&&x.form==='good').length;
+ const last=records.filter(recent),hardGlute=last.filter(r=>r.glute).reduce((n,r)=>n+hard(r),0),allSets=records.reduce((n,r)=>n+sets(r).length,0),minutes=walks.filter(recent).reduce((n,r)=>n+num(r.minutes),0);
+ const row=(l,r)=>`<div class="hEx"><span>${l}</span><small>${r}</small></div>`,empty='<p class="muted">No entries recorded yet.</p>';
+ let h=sec('Training dashboard',row('Hard glute sets · last 7 days',hardGlute)+row('All tracked sets · last 7 days',last.reduce((n,r)=>n+sets(r).length,0))+row('Tracked sets · all time',allSets)+row('Treadmill · last 7 days',minutes+' min')+row('Glute baseline',esc(a.level||'standard'))+row('Upper-body baseline',a.upper==='standard'?'Standard':'Very beginner')+row('Knee-friendly mode',a.knee?'On':'Off')+'<p class="muted">Hard sets = controlled sets with 0–3 reps left. Logs are self-reported, not a measure of muscle growth.</p>');
+ h+=sec('Current week training plan',arr(a.plan).map(p=>`<details><summary>${esc(['Glutes A','Upper body','Glutes B','Optional core'][num(p.day)]||'Workout')}</summary>${arr(p.ex).map(e=>row(esc(e.name),num(e.sets)+' × '+esc(e.reps))+(e.advice?`<p class="muted" style="font-size:12px">${esc(e.advice)}</p>`:'')).join('')}</details>`).join('')||empty);
+ const groups={};records.forEach(r=>{(groups[r.key]||(groups[r.key]=[])).push(r)});
+ h+=sec('Full exercise set history',Object.entries(groups).map(([k,rs])=>`<details data-history="${esc(k)}"><summary>${key(k)} · ${esc(rs[0].date)} · ${rs.reduce((n,r)=>n+sets(r).length,0)} logged sets</summary>${rs.map(r=>`<h3>${esc(r.name)}</h3><p class="muted">Target ${num(r.target)} × ${num(r.lo)}–${num(r.hi)}${r.light?' · Recovery session':''}${r.pain?' · Stopped for discomfort':''}</p>${sets(r).map((x,i)=>x.completed?row('Set '+(i+1),'Completed · no resistance log'):row('Set '+(i+1)+' · '+esc(x.load),num(x.reps)+' reps · RIR '+(x.rir==null?'–':num(x.rir))+' · '+(x.form==='good'?'Controlled':'Form breakdown')+(x.cap?' · Equipment limit':''))).join('')||'<p class="muted">No tracked sets.</p>'}`).join('')}</details>`).join('')||empty);
+ h+=sec('Treadmill walking history',row('Today',walks.filter(x=>x.date===today()).reduce((n,x)=>n+num(x.minutes),0)+' min')+row('All time',walks.reduce((n,x)=>n+num(x.minutes),0)+' min')+`<details><summary>All ${walks.length} walking entries</summary>${walks.slice().reverse().map(x=>row(esc(x.date),num(x.minutes)+' min')).join('')||empty}</details>`+'<p class="muted">Manual walking entries; not connected to the treadmill.</p>');
+ h+=sec('Recovery history',`<details><summary>${ready.length} recovery check-ins</summary>${ready.slice().reverse().map(x=>row(key(x.key),[['sleep','Poor sleep'],['sore','Soreness'],['tired','Fatigue'],['low','Strength drop']].filter(([k])=>x[k]).map(([,t])=>t).join(' · ')||'No signals selected')).join('')||empty}</details><details><summary>${rested.length} recorded recovery days</summary>${rested.slice().reverse().map(x=>row(key(x.key),esc(x.date))).join('')||empty}</details><p class="muted">Support recovery; rest days are not failed workouts.</p>`);
+ return h;
+}
 function openHus(refresh){try{return drawHus(refresh)}catch(e){console.error(e);if(window.HUSBAND_ONLY){$('#husBody').innerHTML='<div class="hc" style="text-align:center;padding:30px 16px"><div style="font-size:48px">🍑</div><h3>Loading her progress…</h3></div>';$('#hus').hidden=false}}}
 function drawHus(refresh){const d=loadHus();
   if(window.HUSBAND_ONLY){$('#hus').classList.add('companion');$('#husExit').hidden=true;document.body.classList.add('husOnly')}
@@ -2160,6 +2199,8 @@ if(!window._calNav)window._calNav=1,document.addEventListener('click',e=>{const 
       d.cw.ex.map(x=>`<div class="hEx ${x[1]>=x[2]?'ok':''}"><span>${x[1]>=x[2]?'✓ ':''}${esc(x[0])}</span><small>${x[1]}/${x[2]} sets · ${x[3]}</small></div>`).join(''));
     h+=sec('Workout-day quests',[['🏋️','Finish the workout',d.q[0]],['🙏','Pray before training',d.q[1]],['🧘‍♀️','Stretch session',d.q[2]]].map(x=>`<div class="hEx ${x[2]?'ok':''}"><span>${x[0]} ${x[1]}</span><small>${x[2]?'✓ Done':'Not yet'}</small></div>`).join('')+`<div class="muted" style="font-size:12.5px;margin-top:6px">Chests opened: ${d.ch} · Golden peaches caught: ${d.gp}</div>`)}
   if(d.strength.length)h+=sec('Latest strength logs',d.strength.map(x=>`<div class="hEx"><span>${esc(x.name)}</span><small>${esc(x.load)} · ${esc(x.reps)} reps</small></div>`).join(''));if(d.recovery)h+=sec('Recovery',`<p class="muted">${esc(d.recovery)}. Encourage an easier session or rest.</p>`);
+  h+=husbandDetails(d,sec);
+  h+=sec('Workout alerts',notifyTopic(d.alertTopic)?`<p>Get a phone notification when she logs her first set and when she finishes a workout.</p><a class="btn ghost" href="https://ntfy.sh/${d.alertTopic}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Open notification channel</a><p class="muted">Install the ntfy app on your phone, subscribe to the topic below and allow notifications. Keep the topic private. Test from her settings. Alerts depend on internet access and notification permissions.</p><input id="compAlertTopic" readonly value="${d.alertTopic}" aria-label="Notification topic"><button class="btn ghost sm" id="compAlertCopy">Copy topic</button>`:'<p class="muted">Workout alerts are off or not yet synced. She can enable them in Husband view settings on her phone.</p>');
   h+=sec(`This week · Week ${d.w}`,`<div class="hWeek">${d.wd.map((x,k)=>`<div class="${x?'ok':''}"><b>${x?'✓':DAYS[k].k}</b><small>Day ${DAYS[k].k}</small></div>`).join('')}</div><div class="muted" style="font-size:13px;margin-top:8px">${lastW?`Last workout: ${dayLbl(lastW[0])}, ${lastW[1]}`:'No workouts finished yet.'}</div>`);
   if(F){const wk=new Map();d.dd.forEach(x=>{wk.set(x[1],(wk.get(x[1])||[]).concat(DAYS[+x[0].slice(x[0].indexOf('d')+1)].k))});const sd=new Set(d.sd||[]);
     const t=new Date(today()+'T12:00'),m=new Date(t.getFullYear(),t.getMonth()+(window.husMo||0),1,12),y=m.getFullYear(),mo=m.getMonth(),nd=new Date(y,mo+1,0).getDate(),lead=(m.getDay()+6)%7;
@@ -2188,7 +2229,8 @@ if(!window._calNav)window._calNav=1,document.addEventListener('click',e=>{const 
     h+=sec(`Lessons · ${d.lsn.length}/52`,`<div class="muted" style="font-size:13px">${aced} quizzes aced${lastL?` · latest: “${LESSONS[lastL[0]][0]}”`:''}</div>`);
     if(d.why)h+=sec('Her why',`<div style="font-size:15px">💗 ${esc(d.why)}</div>`)}
   h+=`<p class="muted" style="font-size:12.5px;text-align:center;margin:4px 0 0">${isLive?'<span class="liveDot"></span> Live. This screen updates by itself.':`Updated ${ago(d.t)}. For fresh numbers, ask her to tap <b>Send link to husband</b>.`}</p>`;
-  const y=$('#hus .pBody').scrollTop;$('#husBody').innerHTML=h;if(window.HUSBAND_ONLY)companionRender(d,isLive);
+  const y=$('#hus .pBody').scrollTop,opened=new Set([...$('#husBody').querySelectorAll('details[open]')].map(e=>e.querySelector('summary')?.textContent));$('#husBody').innerHTML=h;if(window.HUSBAND_ONLY)companionRender(d,isLive);$('#husBody').querySelectorAll('details').forEach(e=>{if(opened.has(e.querySelector('summary')?.textContent))e.open=true});
+  if($('#compAlertCopy'))$('#compAlertCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#compAlertTopic').value);toast('Topic copied')}catch(e){$('#compAlertTopic').select();toast('Copy the selected topic')}};
   $('#husT').innerHTML=`${nm}'s Hourglass${isLive?' <span class="liveTag"><span class="liveDot"></span>LIVE</span>':''}`;
   if(!refresh){$('#hus').hidden=false;$('#hus .pBody').scrollTop=0;document.body.classList.add('noscroll')}else $('#hus .pBody').scrollTop=y}
 
@@ -2200,7 +2242,7 @@ function companionRender(d,paired){
  const settings=document.createElement('div');settings.className='hc';settings.innerHTML=`<div class="eyebrow">Your companion settings</div><label>Theme <select id="compTheme">${THEMES.map(t=>`<option value="${t.id}" ${t.id===prefs?'selected':''}>${esc(t.n)}</option>`).join('')}</select></label> <label>Motion <select id="compMotion">${['full','gentle','off'].map(t=>`<option ${t===document.body.dataset.motion?'selected':''}>${t}</option>`).join('')}</select></label>`;root.append(settings);
  const report=document.createElement('div');report.className='hc';report.dataset.group='Overview';const days=Array.from({length:7},(_,i)=>{const x=new Date();x.setDate(x.getDate()-6+i);const date=new Date(x.getTime()-x.getTimezoneOffset()*60000).toISOString().slice(0,10);return [x.toLocaleDateString('en-US',{weekday:'short'}),d.dd.filter(y=>y[1]===date).length]});report.innerHTML=`<div class="eyebrow">Last 7 days</div><h2>${days.reduce((a,x)=>a+x[1],0)} workouts</h2><div class="hReport">${days.map(x=>`<div><i style="height:${Math.max(3,x[1]*22)}px"></i>${x[0]} · ${x[1]}</div>`).join('')}</div><small>Based on shared workout history · updated ${ago(d.t)}</small>`;root.insertBefore(report,sections[2]||settings);
  const support=document.createElement('div');support.className='hc';support.dataset.group='Support';support.innerHTML=`<div class="eyebrow">Be her biggest supporter</div><h2>Send a little encouragement</h2><textarea id="compMsg" maxlength="240" placeholder="I'm proud of you today!"></textarea><button class="btn" id="compSend">Share message</button><h3>Surprise reward</h3><textarea id="compReward" maxlength="160" placeholder="A night off, favorite dinner…"></textarea><button class="btn ghost" id="compGift">Share reward promise</button><p class="muted">Opens your phone's sharing menu or copies the text. Does not change her points or app data.</p>`;root.append(support);
- sections.forEach((el,i)=>{const t=el.querySelector('.eyebrow')?.textContent||'';el.dataset.group=i<2?'Overview':/Measurements|Nutrition|Fuel|Her why|strength logs/i.test(t)?'Progress':/reward|Trophies|Shiny/i.test(t)?'Rewards':/workout|quest|week|lesson|recovery/i.test(t)?'Training':'Overview'});
+ sections.forEach((el,i)=>{const t=el.querySelector('.eyebrow')?.textContent||'';el.dataset.group=i<2?'Overview':/Measurements|Nutrition|Fuel|Her why|strength logs/i.test(t)?'Progress':/reward|Trophies|Shiny/i.test(t)?'Rewards':t==='Workout alerts'?'Overview':/workout|quest|week|lesson|recovery|training|exercise set|treadmill/i.test(t)?'Training':'Overview'});
  const apply=()=>{root.querySelectorAll('[data-group]').forEach(e=>e.hidden=e.dataset.group!==compTab);nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.compTab===compTab)))};apply();nav.onclick=e=>{const b=e.target.closest('[data-comp-tab]');if(b){compTab=b.dataset.compTab;apply()}};
  $('#compTheme').onchange=e=>{localStorage.setItem('hg-comp-theme',e.target.value);applyTheme(e.target.value);document.body.dataset.motion=localStorage.getItem('hg-comp-motion')||'full'};$('#compMotion').onchange=e=>{localStorage.setItem('hg-comp-motion',e.target.value);document.body.dataset.motion=e.target.value};
  const share=async msg=>{if(!msg.trim())return;try{if(navigator.share){await navigator.share({text:msg});return}await navigator.clipboard.writeText(msg);toast('Copied — paste into your message')}catch(e){if(e.name!=='AbortError')toast('Sharing unavailable; copy the text manually')}};$('#compSend').onclick=()=>share($('#compMsg').value);$('#compGift').onclick=()=>share('Surprise reward for you: '+$('#compReward').value);
@@ -2294,7 +2336,7 @@ async function boot(){
   if(saved&&(saved.ts||0)>(S.ts||0)){S=Object.assign(S,saved);if(!saved.hg)delete S.hg;migrateAdaptive();dayRoll();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};rerenderAll()}
   try{await Promise.race([initCaps(),new Promise(r=>setTimeout(r,4000))])}catch(e){}booted=true;
   if(window._husNow||(!hasHistory()&&loadHus())){openHus();return}
-  if(hasHistory()){if(!S.onboarded)S.onboarded=1;save()}else onboard();
+  if(hasHistory()){if(!S.onboarded)S.onboarded=1;save()}else onboard();flushWorkoutAlerts();
 }
 boot().catch(e=>{console.error(e);if(window.HUSBAND_ONLY)try{openHus()}catch(_){}});
 
@@ -2302,7 +2344,7 @@ boot().catch(e=>{console.error(e);if(window.HUSBAND_ONLY)try{openHus()}catch(_){
 <div class="upd" id="updBar" hidden><span>✨ Update ready. It installs after this workout.</span></div>
 <style>.upd{position:fixed;z-index:30;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:440px;background:var(--surface2);border:1px solid var(--mint);color:var(--fg);font-weight:700;font-size:13px;border-radius:14px;padding:10px 14px;text-align:center;box-shadow:0 10px 24px -12px #000}</style>
 <script>
-const APP_VERSION='62';
+const APP_VERSION='63';
 let swReg=null;
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
 // Updates install by themselves: quietly reload with the new version, but never in the middle of a workout or pop-up.
