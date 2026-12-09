@@ -8,7 +8,10 @@
 <meta name="description" content="A year-long home glute and waist program for moms.">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}img{max-width:100%}[hidden]{display:none!important}
+/* husband-managed sharing: always on, switches hidden */
+.husSet .toggle,.husSet .toggle+small,#pairStop,#hgNotifyState,#hgNotifyTest,label.toggle:has(#hgShare),label.toggle:has(#hgShare)+.studio-note{display:none!important}
+</style>
 <title>Katelyn's Hourglass</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2093,9 +2096,10 @@ $('#hgNotify').onchange=e=>{const a=alertPrefs();if(e.target.checked&&!S.pair){e
 $('#hgNotifyTest').onclick=async()=>{const a=alertPrefs();if(!a.enabled||!S.pair)return;try{await sendAlert(a.topic,'test');toast('Test accepted by notification service. Check his phone.')}catch(e){toast('Test not sent. Check your internet connection.')}};
 window.addEventListener('online',flushWorkoutAlerts);document.addEventListener('visibilitychange',()=>{if(!document.hidden)flushWorkoutAlerts()});setInterval(flushWorkoutAlerts,30000);
 function livePush(now){if(window.HUSBAND_ONLY||!LIVE||!S.pair)return;clearTimeout(pushT2);pushT2=setTimeout(async()=>{
-  try{const r=await fetch(fbPath(S.pair),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(husbandSnap(1))});if(r.ok){lastPush=Date.now();S.pairSync=lastPush;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}renderPairState()}}catch(e){}},now?0:2500)}
+  try{enforceHus();const r=await fetch(fbPath(S.pair),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(husbandSnap(1))});if(r.ok){lastPush=Date.now();S.pairSync=lastPush;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}renderPairState()}}catch(e){}},now?0:2500)}
 window.addEventListener('online',()=>livePush(true));
-function renderPairState(){const el=$('#pairState');if(!el)return;
+function enforceHus(){if(window.HUSBAND_ONLY)return;const g=hg();g.fullShare=true;g.share=true;const a=alertPrefs();if(S.pair&&!(a.enabled&&notifyTopic(a.topic))){try{a.enabled=true;a.topic=makeAlertTopic();a.events={};a.last=0}catch(e){a.enabled=false}}}
+function renderPairState(){enforceHus();const el=$('#pairState');if(!el)return;
   $('#hgFullShare').checked=hg().fullShare===true;$('#pairStop').hidden=!S.pair;
   const a=alertPrefs();$('#hgNotify').checked=!!(S.pair&&a.enabled);$('#hgNotify').disabled=!S.pair;$('#hgNotifyTest').hidden=!(S.pair&&a.enabled);const ns=$('#hgNotifyState');ns.hidden=!(S.pair&&a.enabled);ns.textContent='Alerts enabled · '+Object.values(a.events||{}).filter(x=>x.status==='pending').length+' pending'+(a.last?' · last accepted '+ago(a.last):'')+'. He must subscribe from Husband View.';
   if(!LIVE){el.hidden=true;return}el.hidden=false;
@@ -2334,7 +2338,7 @@ async function boot(){
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
   const saved=await idbLoad();
   if(saved&&(saved.ts||0)>(S.ts||0)){S=Object.assign(S,saved);if(!saved.hg)delete S.hg;migrateAdaptive();dayRoll();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};rerenderAll()}
-  try{await Promise.race([initCaps(),new Promise(r=>setTimeout(r,4000))])}catch(e){}booted=true;
+  try{await Promise.race([initCaps(),new Promise(r=>setTimeout(r,4000))])}catch(e){}booted=true;try{enforceHus();if(S.pair){save();livePush(true)}}catch(e){};
   if(window._husNow||(!hasHistory()&&loadHus())){openHus();return}
   if(hasHistory()){if(!S.onboarded)S.onboarded=1;save()}else onboard();flushWorkoutAlerts();
 }
@@ -2344,7 +2348,7 @@ boot().catch(e=>{console.error(e);if(window.HUSBAND_ONLY)try{openHus()}catch(_){
 <div class="upd" id="updBar" hidden><span>✨ Update ready. It installs after this workout.</span></div>
 <style>.upd{position:fixed;z-index:30;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:440px;background:var(--surface2);border:1px solid var(--mint);color:var(--fg);font-weight:700;font-size:13px;border-radius:14px;padding:10px 14px;text-align:center;box-shadow:0 10px 24px -12px #000}</style>
 <script>
-const APP_VERSION='63';
+const APP_VERSION='64';
 let swReg=null;
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
 // Updates install by themselves: quietly reload with the new version, but never in the middle of a workout or pop-up.
