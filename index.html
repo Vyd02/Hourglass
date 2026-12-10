@@ -1517,6 +1517,22 @@ DAYS[1]={k:'B',t:'Upper + Core · Wed',ex:[push,row,raise,curl,bug,tri]};
 DAYS[2]={k:'C',t:'Glutes B · Thu',ex:[split,{...thrust,reps:['10–15'],lo:10,hi:15},side]};
 DAYS[3]={k:'D',t:'Optional Core · Sat',ex:[{...bug,sets:[1]},{...plank,sets:[1]}]};
 const growthVariants={thrust:[{...thrust,id:'bridge65',n:'Floor Glute Bridge',demo:false,sv:['Lie on the floor, knees bent; add a secure dumbbell over hips when ready.'],steps:['Lie on your back with feet planted.','Brace gently and lift hips without arching.','Lower under control.'],yt:'floor glute bridge proper form'},{...thrust,id:'bsthrust65',n:'B-Stance Hip Thrust',demo:false,reps:['8–12/leg'],sv:['Use a stable couch; keep most weight on the working foot, other foot lightly supporting. Start unloaded.'],steps:['Set up as for a hip thrust, with one foot slightly forward for support.','Drive mainly through the working foot, hips level.','Lower slowly; repeat on both sides.'],yt:'B stance hip thrust'},{...thrust,id:'slthrust65',n:'Single-Leg Hip Thrust',demo:false,reps:['8–12/leg'],sv:['Start unloaded; use a stable couch and keep pelvis level. Add a securely held dumbbell only when stable.'],steps:['Set upper back on a secure couch.','Lift one foot and drive through the planted foot.','Keep hips level; lower under control and repeat both sides.'],yt:'single leg hip thrust'}],rdl:[{...slrdl,id:'brdl65'}],split:[{...split,id:'supportedSplit65',n:'Supported Split Squat',demo:false,sv:['Keep both feet on the floor, hold a stable support, and use a pain-free range.'],steps:['Stand in a split stance with both feet grounded.','Lower under control through a comfortable range.','Drive through front foot; repeat both sides.'],yt:'supported split squat'}]};
+// ===== Stick figure demos for the newer exercises
+const DBEDX='H:40,111 N:52,114 E1:66,118 W1:80,118 E2:66,118 W2:80,118';
+const DTHR_A='H:52,92 N:65,96 P:96,116 K1:125,91 A1:135,120 K2:123,91 A2:133,120 E1:81,102 W1:99,107 E2:80,102 W2:98,107';
+const DTHR_B='H:52,82 N:65,86 P:99,88 K1:132,88 K2:130,88 E1:81,88 W1:99,88 E2:80,88 W2:98,88';
+const DEMO={
+ row:{a:'H:142,60 N:128,64 P:84,72 K1:94,97 A1:92,120 K2:80,97 A2:76,120 E1:136,82 W1:140,96 E2:124,84 W2:125,102',b:'E2:108,62 W2:118,78',props:[['couch',128,96,52,25]],hi:'E2',sp:2800},
+ curl:{base:'stand',a:'E1:105,56 W1:110,72 E2:102,56 W2:107,72',b:'E1:105,57 W1:122,48 E2:102,57 W2:119,48',hi:'W1',sp:2400},
+ triceps:{base:'stand',a:'H:104,26 N:102,40 E1:104,58 W1:118,46 E2:101,58 W2:115,46',b:'E1:104,58 W1:110,74 E2:101,58 W2:107,74',props:[['wall',152]],band:{j:'W1',at:[152,22]},hi:'W1',sp:2400},
+ slrdl:{base:'stand',a:'E1:108,77 W1:108,94 E2:105,77 W2:105,94 K2:93,97 A2:84,116 T2:90,121',b:'H:140,58 N:126,62 P:94,74 K1:103,97 K2:90,98 A2:82,116 T2:88,121 E1:125,87 W1:125,105 E2:122,87 W2:122,105',hi:'P'},
+ bridge65:{a:DBEDX+' P:88,116 K1:110,92 A1:124,120 K2:108,92 A2:122,120',b:'N:54,112 P:84,94 K1:112,90 K2:110,90',hi:'P'},
+ bsthrust65:{a:DTHR_A+' K2:132,98 A2:152,119 T2:156,112',b:DTHR_B+' K2:140,96 A2:154,119 T2:158,112',props:[['couch',22,94,42,27]],hi:'P'},
+ slthrust65:{a:DTHR_A+' K2:116,78 A2:136,72',b:DTHR_B+' K2:124,66 A2:146,58',props:[['couch',22,94,42,27]],hi:'P'},
+ supportedSplit65:{a:'H:100,26 N:100,40 P:98,72 K1:110,96 A1:118,120 K2:86,96 A2:76,116 T2:82,121 E1:122,50 W1:146,50 E2:108,60 W2:100,72',b:'H:98,46 N:98,60 P:94,92 K1:120,96 A1:118,120 K2:84,114 A2:72,116 T2:78,121 E1:122,66 W1:146,64 E2:106,80 W2:96,92',props:[['wall',150]],hi:'P',sp:3000}
+};
+DEMO.brdl65=DEMO.slrdl;
+const addDemo=e=>DEMO[e.id]?{...e,anim:DEMO[e.id],demo:true}:e;
 function chooseGrowthVariant(e,k){const id=hg().variants?.[k]?.[e.id];return (growthVariants[e.id]||[]).find(x=>x.id===id)||e;}
 function migrateAdaptive(){
  if(window.HUSBAND_ONLY)return;
@@ -1546,6 +1562,7 @@ function sessionPlan(k=sid()){
  const d=+k.split('d')[1],reason=recoveryReason(k),level=hg().level,upper=hg().upperLevel||'beginner';
  return DAYS[d].ex.map(x=>{let e=x.id==='split'&&kneeOn()?slrdl:chooseGrowthVariant(x,k);const prev=e.track?exerciseHistory(e.id,k)[0]:null;const last=prev?.sets?.slice(-1)[0];if(prev&&!prev.pain&&!prev.light&&last?.cap&&prev.sets.length>=prev.target&&prev.sets.every(y=>y.load===last.load&&y.reps>=prev.hi&&y.rir>=1&&y.form==='good')&&prev.hi<25){const hi=Math.min(25,Math.max(e.hi,prev.hi+3));e={...e,hi,reps:[`${e.lo}–${hi}${e.reps[0].includes('/')?'/'+e.reps[0].split('/')[1]:''}`]};}let n=e.sets[0];if(d===1&&upper==='beginner'){n=e.track?Math.min(n,2):1;if(e.track&&!prev){e={...e,lo:e.id==='raise'?8:6,hi:e.id==='raise'?12:10,reps:[`${e.id==='raise'?8:6}–${e.id==='raise'?12:10}${e.reps[0].includes('/')?'/'+e.reps[0].split('/')[1]:''}`]};}}if(reason)n=Math.max(1,n-1);else if(level==='gentle'&&e.glute&&n===3)n=2;else if(level==='gentle'&&e.glute&&e.glute==='side')n=1;return {...e,sets:[n],light:!!reason}});
 }
+const _sessionPlanRaw=sessionPlan;sessionPlan=function(k){return _sessionPlanRaw(k).map(addDemo)};
 function lockPlan(){return hg().plans[sid()]||(hg().plans[sid()]=sessionPlan());}
 function oldDone(k=sid()){return !hg().plans[k]&&(S.legacyTraining?.done||[]).includes(k)&&S.done.includes(k)}
 function wasSkipped(i,k=sid()){return !!hg().skips[k]?.[i]}
@@ -2385,7 +2402,7 @@ boot().catch(e=>{console.error(e);if(window.HUSBAND_ONLY)try{openHus()}catch(_){
 <div class="upd" id="updBar" hidden><span>✨ Update ready. It installs after this workout.</span></div>
 <style>.upd{position:fixed;z-index:30;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:440px;background:var(--surface2);border:1px solid var(--mint);color:var(--fg);font-weight:700;font-size:13px;border-radius:14px;padding:10px 14px;text-align:center;box-shadow:0 10px 24px -12px #000}</style>
 <script>
-const APP_VERSION='66';
+const APP_VERSION='67';
 let swReg=null;
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
 // Updates install by themselves: quietly reload with the new version, but never in the middle of a workout or pop-up.
