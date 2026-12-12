@@ -13,7 +13,7 @@
 /* husband-managed sharing: always on, switches hidden */
 .husSet .toggle,.husSet .toggle+small,#pairStop,#hgNotifyState,#hgNotifyTest,label.toggle:has(#hgShare),label.toggle:has(#hgShare)+.studio-note{display:none!important}
 </style>
-<title>Hourglass Coach</title>
+<title>Hourglass</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Figtree:wght@400;500;600;700&display=swap">
@@ -172,12 +172,40 @@ details p,details li{color:var(--muted);font-size:14px}
 details ul{padding-left:18px;margin:8px 0 0}
 .alert{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 10%,var(--surface))}
 
-.figwrap{position:relative}
+.figwrap{position:relative;background:#070708;border-radius:16px;overflow:hidden}
+.figwrap .demovid{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#000}
+.demoitem{display:grid;gap:6px}
+.demoitem b{font-size:16px}
+.demoitem .muted{margin:0;font-size:13px}
+.dock button{font-size:10px;padding:8px 0}
 .fig{width:100%;max-width:100%;height:auto;display:block;background:var(--surface2);border-radius:14px}
 .fig .floor{stroke:var(--line);stroke-width:2}
-.fig .bone{stroke:var(--fg);stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round;fill:none}
-.fig .far{stroke:var(--muted);opacity:.55}
-.fig .head{fill:var(--fg)}
+.fig .pony,.fig .smile,.fig .waistband{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.fig .thigh{fill:#c4316c;stroke:#2b1220;stroke-width:1.45;stroke-linejoin:round}
+.fig .thigh.far{fill:#922450}
+.fig .calf{fill:#a8285c;stroke:#2b1220;stroke-width:1.35;stroke-linejoin:round}
+.fig .calf.far{fill:#7e1d45}
+.fig .shoe{fill:#f6f1ee;stroke:#2b1220;stroke-width:1.25;stroke-linejoin:round}
+.fig .shoe.far{fill:#e4d5d0}
+.fig .arm{fill:#f0c2a8;stroke:#2b1220;stroke-width:1.2;stroke-linejoin:round}
+.fig .arm.far{fill:#e0b197}
+.fig .neck{fill:#f0c2a8;stroke:#2b1220;stroke-width:1.15;stroke-linejoin:round}
+.fig .hand{fill:#f0c2a8;stroke:#2b1220;stroke-width:1}
+.fig .hand.far{fill:#e0b197}
+.fig .bra{fill:#ff4f8b;stroke:#2b1220;stroke-width:1.3}
+.fig .mid{fill:#f3c7b0;stroke:#2b1220;stroke-width:1.15}
+.fig .hips{fill:#c4316c;stroke:#2b1220;stroke-width:1.3}
+.fig .glute{fill:#d24b82;stroke:#2b1220;stroke-width:1.45}
+.fig .shine{fill:#ffd0e4;opacity:.55;stroke:none}
+.fig .waistband{stroke:#ffd6e8;stroke-width:2.4}
+.fig .hair{fill:#6b3e28}
+.fig .pony{stroke:#6b3e28;stroke-width:7.4}
+.fig .pony.tie{stroke:#ff4f8b;stroke-width:3.2}
+.fig .headskin{fill:#f6cbb4;stroke:#2b1220;stroke-width:1.15}
+.fig .bangs{fill:#6b3e28;stroke:#2b1220;stroke-width:.6}
+.fig .face{fill:#2a1816}
+.fig .blush{fill:#ff8aa3;opacity:.75}
+.fig .smile{stroke:#c46a74;stroke-width:1.2}
 .fig .glow{fill:var(--pink)}
 .fig .prop{fill:var(--line)}
 .fig .prop2{fill:var(--muted);opacity:.5}
@@ -942,6 +970,8 @@ nav{background:var(--bg);padding-bottom:calc(10px + env(safe-area-inset-bottom,0
     <ol><li>Open this page in <b>Safari</b>.</li><li>Tap <b>Share</b> (square with an arrow).</li><li>Tap <b>Add to Home Screen</b>.</li><li>Name it <b>Hourglass</b>, tap <b>Add</b>.</li></ol>
   </div>
 </section>
+
+<section class="view" id="v-demos"></section>
 </div>
 
 <div class="timer" id="timer" role="status"><span id="tLeft">1:30</span>Rest<button id="tAdd">+30s</button><button id="tSkip">Skip</button></div>
@@ -956,6 +986,7 @@ nav{background:var(--bg);padding-bottom:calc(10px + env(safe-area-inset-bottom,0
 
 <nav><div class="dock" role="tablist">
   <button class="on" data-v="today"><svg viewBox="0 0 24 24"><path d="M6 4v16M18 4v16M3 8v8M21 8v8M6 12h12"/></svg>Train</button>
+  <button data-v="demos"><svg viewBox="0 0 24 24"><path d="M8 6l12 6-12 6z"/></svg>Demos</button>
   <button data-v="plan"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Year</button>
   <button data-v="fuel"><svg viewBox="0 0 24 24"><path d="M12 21c-4 0-7-3-7-7 0-5 4-8 7-11 3 3 7 6 7 11 0 4-3 7-7 7z"/></svg>Fuel</button>
   <button data-v="progress"><svg viewBox="0 0 24 24"><path d="M3 20l6-7 4 4 8-10"/><path d="M15 7h6v6"/></svg>Progress</button>
@@ -1032,12 +1063,12 @@ function renderToday(){
   $('#exList').innerHTML=activeEx().map(({e,i},k)=>{
     const n=setsFor(e,S.week), got=st[i]||0;
     return `<div class="card ex ${got>=n?'complete':''}" style="animation-delay:${k*60}ms">
-      ${e.demo===false?'<p class="studio-note">Use the technique guide below; video is optional.</p>':`<div class="figwrap"><svg class="fig" viewBox="0 -6 200 132" data-x="${i}" role="img" aria-label="Animated demo of ${e.n}"></svg><span class="vchip">${e.anim.view||'Side view'}</span></div>`}
+      ${e.demo===false?'<p class="studio-note">Use the technique guide below; video is optional.</p>':(CLIPS[e.id]?`<div class="figwrap videmo"><video class="demovid" src="${CLIPS[e.id]}" playsinline loop muted autoplay controls preload="metadata" aria-label="Video of a woman doing ${esc(e.n)}"></video></div>`:`<div class="figwrap"><svg class="fig" viewBox="-6 -16 212 146" data-x="${i}" role="img" aria-label="Animated demo of a woman doing ${e.n}"></svg><span class="vchip">Woman · ${e.anim.view||'Side view'}</span></div>`)}
       <div class="ex-top"><h3>${e.n}</h3><span class="target">${n} × ${e.reps[stg(e,S.week)]}</span></div>
       <div class="sv"><b>Setup:</b> ${e.sv[stg(e,S.week)]}</div>
       <div><span class="tag">${e.tag}</span>${e.rest?`<span class="tag">Rest ${e.rest}s</span>`:''}</div>
       <details class="how"><summary>How to do it</summary><ol>${e.steps.map(x=>`<li>${x}</li>`).join('')}</ol><p class="avoid"><b>Avoid:</b> ${e.avoid}</p></details>
-      <a class="vid" href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.yt)}" target="_blank" rel="noopener noreferrer"><span>▶</span> Watch a video demo</a>
+      <a class="vid" href="https://www.youtube.com/results?search_query=${encodeURIComponent(demoQuery(e.yt))}" target="_blank" rel="noopener noreferrer"><span>▶</span> Watch a woman demo</a>
       ${setLogUI(e,i,got)}<div class="sets">${Array.from({length:n},(_,j)=>`<button class="set ${j<got?'on':''}" data-e="${i}" data-s="${j}" ${wasSkipped(i)||S.done.includes(sid())?'disabled':''} aria-label="Set ${j+1}">${j+1}</button>`).join('')}</div></div>`}).join('');
 
   buildFigs();
@@ -1334,7 +1365,8 @@ function cloudPush(){}function initCaps(){}
 $$('.dock button').forEach(b=>b.onclick=()=>{
   $$('.dock button').forEach(x=>x.classList.toggle('on',x===b));
   $$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));
-  if(b.dataset.v==='fuel')calcFuel();if(b.dataset.v==='progress')renderProgress();if(b.dataset.v==='plan')renderPlan();
+  if(b.dataset.v==='fuel')calcFuel();if(b.dataset.v==='progress')renderProgress();if(b.dataset.v==='plan')renderPlan();if(b.dataset.v==='demos')renderDemos();
+  if(b.dataset.v!=='demos')document.querySelectorAll('#v-demos video').forEach(v=>v.pause());
   window.scrollTo({top:0,behavior:'instant'});sfx('pop');flushOv();
 });
 let tT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),2000)}
@@ -1517,7 +1549,7 @@ DAYS[1]={k:'B',t:'Upper + Core · Wed',ex:[push,row,raise,curl,bug,tri]};
 DAYS[2]={k:'C',t:'Glutes B · Thu',ex:[split,{...thrust,reps:['10–15'],lo:10,hi:15},side]};
 DAYS[3]={k:'D',t:'Optional Core · Sat',ex:[{...bug,sets:[1]},{...plank,sets:[1]}]};
 const growthVariants={thrust:[{...thrust,id:'bridge65',n:'Floor Glute Bridge',demo:false,sv:['Lie on the floor, knees bent; add a secure dumbbell over hips when ready.'],steps:['Lie on your back with feet planted.','Brace gently and lift hips without arching.','Lower under control.'],yt:'floor glute bridge proper form'},{...thrust,id:'bsthrust65',n:'B-Stance Hip Thrust',demo:false,reps:['8–12/leg'],sv:['Use a stable couch; keep most weight on the working foot, other foot lightly supporting. Start unloaded.'],steps:['Set up as for a hip thrust, with one foot slightly forward for support.','Drive mainly through the working foot, hips level.','Lower slowly; repeat on both sides.'],yt:'B stance hip thrust'},{...thrust,id:'slthrust65',n:'Single-Leg Hip Thrust',demo:false,reps:['8–12/leg'],sv:['Start unloaded; use a stable couch and keep pelvis level. Add a securely held dumbbell only when stable.'],steps:['Set upper back on a secure couch.','Lift one foot and drive through the planted foot.','Keep hips level; lower under control and repeat both sides.'],yt:'single leg hip thrust'}],rdl:[{...slrdl,id:'brdl65'}],split:[{...split,id:'supportedSplit65',n:'Supported Split Squat',demo:false,sv:['Keep both feet on the floor, hold a stable support, and use a pain-free range.'],steps:['Stand in a split stance with both feet grounded.','Lower under control through a comfortable range.','Drive through front foot; repeat both sides.'],yt:'supported split squat'}]};
-// ===== Stick figure demos for the newer exercises
+// ===== Woman athlete demos for the newer exercises
 const DBEDX='H:40,111 N:52,114 E1:66,118 W1:80,118 E2:66,118 W2:80,118';
 const DTHR_A='H:52,92 N:65,96 P:96,116 K1:125,91 A1:135,120 K2:123,91 A2:133,120 E1:81,102 W1:99,107 E2:80,102 W2:98,107';
 const DTHR_B='H:52,82 N:65,86 P:99,88 K1:132,88 K2:130,88 E1:81,88 W1:99,88 E2:80,88 W2:98,88';
@@ -1532,6 +1564,7 @@ const DEMO={
  supportedSplit65:{a:'H:100,26 N:100,40 P:98,72 K1:110,96 A1:118,120 K2:86,96 A2:76,116 T2:82,121 E1:122,50 W1:146,50 E2:108,60 W2:100,72',b:'H:98,46 N:98,60 P:94,92 K1:120,96 A1:118,120 K2:84,114 A2:72,116 T2:78,121 E1:122,66 W1:146,64 E2:106,80 W2:96,92',props:[['wall',150]],hi:'P',sp:3000}
 };
 DEMO.brdl65=DEMO.slrdl;
+const CLIPS={thrust:'demos/thrust.mp4',bridge65:'demos/thrust.mp4',bsthrust65:'demos/thrust.mp4',slthrust65:'demos/thrust.mp4',rdl:'demos/rdl.mp4',slrdl:'demos/rdl.mp4',brdl65:'demos/rdl.mp4',split:'demos/split.mp4',supportedSplit65:'demos/split.mp4',abduction:'demos/abduction.mp4',push:'demos/push.mp4',bug:'demos/bug.mp4',plank:'demos/plank.mp4',raise:'demos/raise.mp4',sidekick:'demos/sidekick.mp4',row:'demos/row.mp4',curl:'demos/curl.mp4',triceps:'demos/triceps.mp4'};
 const addDemo=e=>DEMO[e.id]?{...e,anim:DEMO[e.id],demo:true}:e;
 function chooseGrowthVariant(e,k){const id=hg().variants?.[k]?.[e.id];return (growthVariants[e.id]||[]).find(x=>x.id===id)||e;}
 function migrateAdaptive(){
@@ -1743,6 +1776,100 @@ const QUOTES=['Strong moms raise strong kids.','Every rep is a vote for the woma
 
 
 // ===== Animated exercise figures
+// ===== Animated exercise figures — woman athlete
+const demoQuery=q=>{const s=String(q||'exercise');return /woman|women|female/i.test(s)?s:s+' woman'};
+function ribPt(p,t){
+  const N=p.N,P=p.P,B=p.B||0,mx=(N[0]+P[0])/2,my=(N[1]+P[1])/2,dx=P[0]-N[0],dy=P[1]-N[1],L=Math.hypot(dx,dy)||1;
+  const cx=mx+(dy/L)*B*2,cy=my+(-dx/L)*B*2,u=1-t;
+  return [u*u*N[0]+2*u*t*cx+t*t*P[0], u*u*N[1]+2*u*t*cy+t*t*P[1]];
+}
+function ribNrm(p,t){
+  const a=ribPt(p,Math.max(0,t-.035)),b=ribPt(p,Math.min(1,t+.035));
+  let dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;
+  return [dy/L,-dx/L];
+}
+function bodyFace(p,dir){
+  if((dir??1)===0)return null;
+  const dx=p.P[0]-p.N[0],dy=p.P[1]-p.N[1];
+  if(Math.abs(dy)>Math.abs(dx)*.8)return {x:dir<0?-1:1,y:0};
+  const kneeY=(p.K1[1]+p.K2[1])/2,mid=(p.N[1]+p.P[1])/2;
+  return kneeY<mid-6?{x:0,y:-1}:{x:0,y:1};
+}
+function widthsAt(t,frontView){
+  const samp=keys=>{
+    for(let i=1;i<keys.length;i++)if(t<=keys[i][0]){const u=(t-keys[i-1][0])/((keys[i][0]-keys[i-1][0])||1);return keys[i-1][1]+(keys[i][1]-keys[i-1][1])*u}
+    return keys[keys.length-1][1];
+  };
+  if(frontView){const w=samp([[0,9.2],[.16,11.4],[.3,10.2],[.48,5.4],[.7,12.2],[.88,14.4],[1,12.4]]);return [w,w]}
+  return [samp([[0,5.2],[.16,6.6],[.3,9.4],[.46,3.3],[.62,4.4],[.82,5.4],[1,5.6]]), samp([[0,4.6],[.16,4.4],[.3,4],[.46,3.6],[.64,8.8],[.82,11.6],[1,8.4]])];
+}
+function ribbon(p,t0,t1,face){
+  const n=12,samples=[];
+  let px=0,py=1,first=true;
+  for(let i=0;i<=n;i++){
+    const t=t0+(t1-t0)*i/n,[x,y]=ribPt(p,t);
+    let [nx,ny]=ribNrm(p,t);
+    if(!first&&nx*px+ny*py<0){nx=-nx;ny=-ny}
+    px=nx;py=ny;first=false;
+    samples.push({t,x,y,nx,ny});
+  }
+  let sign=1;
+  if(face){const m=samples[(samples.length/2)|0];if(m.nx*face.x+m.ny*face.y<0)sign=-1}
+  const F=[],B=[];
+  for(const s of samples){
+    const [wf,wb]=widthsAt(s.t,!face),fx=s.nx*sign,fy=s.ny*sign;
+    F.push([s.x+fx*wf,s.y+fy*wf]);B.push([s.x-fx*wb,s.y-fy*wb]);
+  }
+  const z=q=>q[0].toFixed(1)+','+q[1].toFixed(1);
+  return 'M'+F.map(z).join(' L')+' L'+B.reverse().map(z).join(' L')+' Z';
+}
+function limbPath(a,b,w0,w1){
+  let dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,nx=-uy,ny=ux;
+  const ext=Math.min(2.4,L*.15);
+  const a2=[a[0]-ux*ext*.2,a[1]-uy*ext*.2],b2=[b[0]+ux*ext,b[1]+uy*ext];
+  const z=q=>q[0].toFixed(1)+','+q[1].toFixed(1);
+  const p1=[a2[0]+nx*w0,a2[1]+ny*w0],p2=[b2[0]+nx*w1,b2[1]+ny*w1],p3=[b2[0]-nx*w1,b2[1]-ny*w1],p4=[a2[0]-nx*w0,a2[1]-ny*w0];
+  const tip=[b2[0]+ux*w1*.85,b2[1]+uy*w1*.85],tail=[a2[0]-ux*w0*.55,a2[1]-uy*w0*.55];
+  return `M${z(p1)} L${z(p2)} Q${z(tip)} ${z(p3)} L${z(p4)} Q${z(tail)} ${z(p1)} Z`;
+}
+function frontVec(p,face,t){
+  let [nx,ny]=ribNrm(p,t);
+  if(face&&nx*face.x+ny*face.y<0){nx=-nx;ny=-ny}
+  return [nx,ny];
+}
+function ellipsePath(cx,cy,rx,ry,tx,ty){
+  const nx=-ty,ny=tx,pts=[];
+  for(let i=0;i<=18;i++){
+    const a=i/18*Math.PI*2;
+    pts.push((cx+tx*Math.cos(a)*rx+nx*Math.sin(a)*ry).toFixed(1)+','+(cy+ty*Math.cos(a)*rx+ny*Math.sin(a)*ry).toFixed(1));
+  }
+  return 'M'+pts.join(' L')+' Z';
+}
+function halfBulge(cx,cy,rx,ry,tx,ty,bx,by){
+  const nx=-ty,ny=tx,mid=Math.atan2(bx*nx+by*ny,bx*tx+by*ty),pts=[];
+  for(let i=0;i<=12;i++){
+    const a=mid-Math.PI*.55+(i/12)*Math.PI*1.1;
+    pts.push((cx+tx*Math.cos(a)*rx+nx*Math.sin(a)*ry).toFixed(1)+','+(cy+ty*Math.cos(a)*rx+ny*Math.sin(a)*ry).toFixed(1));
+  }
+  pts.push(cx.toFixed(1)+','+cy.toFixed(1));
+  return 'M'+pts.join(' L')+' Z';
+}
+function glutePaths(p,face){
+  const P=p.P,a=ribPt(p,.82),b=ribPt(p,1);
+  let tx=b[0]-a[0],ty=b[1]-a[1],L=Math.hypot(tx,ty)||1;tx/=L;ty/=L;
+  if(!face){
+    return {main:halfBulge(P[0],P[1],16,9,1,0,-1,0)+halfBulge(P[0],P[1],16,9,1,0,1,0),shine:halfBulge(P[0]-4,P[1],5,3.2,1,0,-1,-.4)+halfBulge(P[0]+4,P[1],5,3.2,1,0,1,-.4)};
+  }
+  const [fx,fy]=frontVec(p,face,.9);
+  let bx=-fx,by=-fy;
+  if(Math.abs(p.P[0]-p.N[0])>Math.abs(p.P[1]-p.N[1])&&by>0){bx=-bx;by=-by}
+  const cx=P[0]+bx*1.5,cy=P[1]+by*1.5;
+  return {main:halfBulge(cx,cy,13.5,11,tx,ty,bx,by),shine:halfBulge(cx+bx*2,cy+by*2,5.5,4,tx,ty,bx,by)};
+}
+function armRoot(neck,elbow){
+  let dx=elbow[0]-neck[0],dy=elbow[1]-neck[1],L=Math.hypot(dx,dy)||1,d=Math.min(9,L*.42);
+  return [neck[0]+dx/L*d,neck[1]+dy/L*d];
+}
 const REDUCE=false; // exercise demos always move: they teach the form
 const STAND='H:100,26 N:100,40 P:100,72 K1:101,96 A1:100,120 K2:99,96 A2:100,120 E1:102,56 W1:104,70 E2:98,56 W2:96,70';
 const FRONT='H:100,26 N:100,40 P:100,72 K1:95,96 A1:93,120 K2:105,96 A2:107,120 E1:90,56 W1:88,72 E2:110,56 W2:112,72 T1:89,121 T2:111,121';
@@ -1763,26 +1890,82 @@ function buildFigs(){
     const a=pose(A.a,A.base?pose(A.base==='front'?FRONT:STAND):null), b=pose(A.b,a);
     fillT(a,dir);fillT(b,dir);
     svg.innerHTML=(A.noFloor?'':`<line class="floor" x1="6" y1="121.5" x2="194" y2="121.5"/>`)+(A.props||[]).map(propSvg).join('')+
-      `<circle class="glow" r="6"/><line class="band"/><polyline class="bone far l2"/><polyline class="bone far r2"/><path class="bone torso"/><polyline class="bone l1"/><polyline class="bone r1"/><circle class="head" r="8.5"/>`;
+      `<g class="woman"><circle class="glow" r="5"/>`+
+      `<path class="leg far thigh"/><path class="leg far calf"/><path class="shoe far"/>`+
+      `<path class="hips"/><path class="mid"/><path class="bra"/><path class="neck skin"/>`+
+      `<path class="waistband"/>`+
+      `<path class="leg thigh"/><path class="leg calf"/><path class="shoe"/>`+
+      `<path class="glute"/><path class="shine"/>`+
+      `<path class="skin far arm"/><circle class="hand far" r="3.2"/>`+
+      `<path class="skin arm"/><circle class="hand" r="3.4"/>`+
+      `<path class="pony"/><path class="pony tie"/>`+
+      `<circle class="hair" r="11.2"/><circle class="headskin" r="9.6"/><path class="bangs"/>`+
+      `<circle class="blush bl" r="1.8"/><circle class="blush br" r="1.8"/>`+
+      `<circle class="face el" r="1.15"/><circle class="face er" r="1.15"/>`+
+      `<path class="smile"/><line class="band"/></g>`;
     const q=c=>svg.querySelector(c);
-    svg._f={A,a,b,l1:q('.l1'),l2:q('.l2'),r1:q('.r1'),r2:q('.r2'),torso:q('.torso'),head:q('.head'),glow:q('.glow'),band:q('.band')};
+    svg._f={A,a,b,
+      thigh1:q('.thigh:not(.far)'),calf1:q('.calf:not(.far)'),shoe1:q('.shoe:not(.far)'),
+      thigh2:q('.thigh.far'),calf2:q('.calf.far'),shoe2:q('.shoe.far'),
+      arm1:q('.arm:not(.far)'),arm2:q('.arm.far'),
+      hand1:q('.hand:not(.far)'),hand2:q('.hand.far'),
+      hips:q('.hips'),mid:q('.mid'),bra:q('.bra'),neck:q('.neck'),
+      glute:q('.glute'),shine:q('.shine'),bandw:q('.waistband'),
+      pony:q('.pony:not(.tie)'),tie:q('.pony.tie'),
+      hair:q('.hair'),head:q('.headskin'),bangs:q('.bangs'),
+      bl:q('.bl'),br:q('.br'),el:q('.el'),er:q('.er'),smile:q('.smile'),
+      glow:q('.glow'),band:q('.band')};
     drawFig(svg,REDUCE?1:0);
   });
 }
 function drawFig(svg,k){
-  const f=svg._f,p=lerpPose(f.a,f.b,k),pt=q=>q[0].toFixed(1)+','+q[1].toFixed(1);
-  f.l1.setAttribute('points',[p.P,p.K1,p.A1,p.T1].map(pt).join(' '));
-  f.l2.setAttribute('points',[p.P,p.K2,p.A2,p.T2].map(pt).join(' '));
-  f.r1.setAttribute('points',[p.N,p.E1,p.W1].map(pt).join(' '));
-  f.r2.setAttribute('points',[p.N,p.E2,p.W2].map(pt).join(' '));
-  const [nx,ny]=p.N,[px,py]=p.P,dx=px-nx,dy=py-ny,L=Math.hypot(dx,dy)||1,ux=dy/L,uy=-dx/L;
-  const mx=(nx+px)/2+ux*p.B*2,my=(ny+py)/2+uy*p.B*2;
-  f.torso.setAttribute('d',`M${pt(p.H)} L${pt(p.N)} Q${mx.toFixed(1)},${my.toFixed(1)} ${pt(p.P)}`);
-  f.head.setAttribute('cx',p.H[0]);f.head.setAttribute('cy',p.H[1]);
-  if(f.A.hi){const c=f.A.hi==='M'?[(nx+px)/2+ux*p.B,(ny+py)/2+uy*p.B]:p[f.A.hi];
-    f.glow.setAttribute('cx',c[0]);f.glow.setAttribute('cy',c[1]);f.glow.setAttribute('r',5+5*k);f.glow.style.opacity=.1+.35*k}
+  const f=svg._f;if(!f)return;
+  const p=lerpPose(f.a,f.b,k);
+  const dset=(el,d)=>{if(el)el.setAttribute('d',d)};
+  dset(f.thigh2,limbPath(p.P,p.K2,7.6,5.2));
+  dset(f.calf2,limbPath(p.K2,p.A2,4.7,3.2));
+  dset(f.shoe2,limbPath(p.A2,p.T2,3.2,4.3));
+  dset(f.arm2,limbPath(armRoot(p.N,p.E2),p.E2,3.8,3.1)+limbPath(p.E2,p.W2,3,2.4));
+  dset(f.thigh1,limbPath(p.P,p.K1,9.4,6));
+  dset(f.calf1,limbPath(p.K1,p.A1,5.6,3.6));
+  dset(f.shoe1,limbPath(p.A1,p.T1,3.5,4.9));
+  dset(f.arm1,limbPath(armRoot(p.N,p.E1),p.E1,4.3,3.4)+limbPath(p.E1,p.W1,3.3,2.6));
+  f.hand1.setAttribute('cx',p.W1[0]);f.hand1.setAttribute('cy',p.W1[1]);
+  f.hand2.setAttribute('cx',p.W2[0]);f.hand2.setAttribute('cy',p.W2[1]);
+  const torsoFace=bodyFace(p,f.A.dir??1);
+  const g=glutePaths(p,torsoFace);
+  f.glute.setAttribute('d',g.main);f.shine.setAttribute('d',g.shine);
+  f.hips.setAttribute('d',ribbon(p,.5,1,torsoFace));
+  f.mid.setAttribute('d',ribbon(p,.3,.52,torsoFace));
+  f.bra.setAttribute('d',ribbon(p,0,.34,torsoFace));
+  const n0=ribPt(p,.02);
+  dset(f.neck,limbPath(p.H,n0,4.6,5.4));
+  const [wx,wy]=ribPt(p,.5),[fvx,fvy]=frontVec(p,torsoFace,.5),[bwf,bwb]=widthsAt(.5,!torsoFace);
+  f.bandw.setAttribute('d',`M${(wx+fvx*bwf).toFixed(1)},${(wy+fvy*bwf).toFixed(1)} L${(wx-fvx*bwb).toFixed(1)},${(wy-fvy*bwb).toFixed(1)}`);
+  const [hx,hy]=p.H,[nx,ny]=p.N;
+  let vx=hx-nx,vy=hy-ny,HL=Math.hypot(vx,vy)||1;vx/=HL;vy/=HL;
+  const bx=hx+vx*10,by=hy+vy*9.2,sway=(k-.5)*9,low=hy>92;
+  const dx=low?(-vx*.35+sway*.04):(sway*.2),dy=low?.45:1,len=low?14:22;
+  const ex=bx+dx*len,ey=Math.min(119,by+dy*len);
+  const mx=(bx+ex)/2+(low?0:sway*.2),my=(by+ey)/2;
+  f.pony.setAttribute('d',`M${bx.toFixed(1)},${by.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}`);
+  const tx=bx+vx*1.2,ty=by+vy*1.2;
+  f.tie.setAttribute('d',`M${(tx-vy*3.3).toFixed(1)},${(ty+vx*3.3).toFixed(1)} L${(tx+vy*3.3).toFixed(1)},${(ty-vx*3.3).toFixed(1)}`);
+  f.hair.setAttribute('cx',hx+vx*1.4);f.hair.setAttribute('cy',hy+vy*1.6);
+  f.head.setAttribute('cx',hx-vx*.4);f.head.setAttribute('cy',hy-vy*.2);
+  const face=f.A.dir??1,ox=face===0?0:face*2.6,exx=hx+ox,eyy=hy-1.2;
+  f.el.setAttribute('cx',exx-3.1);f.el.setAttribute('cy',eyy);
+  f.er.setAttribute('cx',exx+3.1);f.er.setAttribute('cy',eyy);
+  f.bl.setAttribute('cx',exx-4.3);f.bl.setAttribute('cy',eyy+3.3);
+  f.br.setAttribute('cx',exx+4.3);f.br.setAttribute('cy',eyy+3.3);
+  f.smile.setAttribute('d',`M${(exx-2.6).toFixed(1)},${(hy+3.4).toFixed(1)} Q${exx.toFixed(1)},${(hy+5.6).toFixed(1)} ${(exx+2.6).toFixed(1)},${(hy+3.4).toFixed(1)}`);
+  f.bangs.setAttribute('d',`M${(hx-8).toFixed(1)},${(hy-4+vy*2).toFixed(1)} Q${(hx-1).toFixed(1)},${(hy-12+vy*3).toFixed(1)} ${(hx+7.5).toFixed(1)},${(hy-3.2+vy*2).toFixed(1)} Q${hx.toFixed(1)},${(hy-6).toFixed(1)} ${(hx-8).toFixed(1)},${(hy-4+vy*2).toFixed(1)} Z`);
+  const [snx,sny]=p.N,[spx,spy]=p.P,sdx=spx-snx,sdy=spy-sny,SL=Math.hypot(sdx,sdy)||1,sux=sdy/SL,suy=-sdx/SL;
+  if(f.A.hi){const c=f.A.hi==='M'?[(snx+spx)/2+sux*(p.B||0),(sny+spy)/2+suy*(p.B||0)]:p[f.A.hi];
+    f.glow.setAttribute('cx',c[0]);f.glow.setAttribute('cy',c[1]);f.glow.setAttribute('r',4+2.5*k);f.glow.style.opacity=.16+.22*k}
   else f.glow.style.opacity=0;
-  if(f.A.band){const j=p[f.A.band.j],at=f.A.band.at;f.band.setAttribute('x1',at[0]);f.band.setAttribute('y1',at[1]);f.band.setAttribute('x2',j[0]);f.band.setAttribute('y2',j[1])}
+  if(f.A.band){const j=p[f.A.band.j],at=f.A.band.at;f.band.setAttribute('x1',at[0]);f.band.setAttribute('y1',at[1]);f.band.setAttribute('x2',j[0]);f.band.setAttribute('y2',j[1]);f.band.style.opacity=1}
+  else f.band.style.opacity=0;
 }
 function figLoop(t){
   if($('#v-today').classList.contains('on')&&!document.hidden)
@@ -2329,6 +2512,19 @@ const STRETCH=[
  ['🙇‍♀️','Forward Fold',0,'hold',['Sit with legs straight together. Reach for your shins, ankles or toes and let your chest fold toward your legs.'],'seated forward fold beginner',['Knees can bend','Hands on your shins','Hands toward your toes','Chest down toward your legs']],
  ['🐍','Cobra (stomach)',0,'hold',['Lie on your stomach, hands under your shoulders. Press up gently, hips stay on the floor, shoulders down.'],'cobra stretch beginner',['Up on your forearms','Hands, elbows still bent','Arms almost straight','Arms straight, look up']],
  ['🌀','Lying Twist (back)',1,'hold',['On your back, bring one knee across your body to the floor, arm out to the other side, look away from the knee.'],'supine spinal twist',['Knee toward the floor','Knee to the floor, hand on it','Straighten the top leg','Straight leg, reach for the foot']]];
+const STRETCH_CLIP=['demos/catcow.mp4','demos/child.mp4','demos/lunge.mp4','demos/halfsplit.mp4','demos/glute.mp4','demos/butterfly.mp4','demos/frog.mp4','demos/fold.mp4','demos/cobra.mp4','demos/twist.mp4'];
+let demosBuilt=false;
+function renderDemos(){
+  if(demosBuilt)return;demosBuilt=true;
+  const item=(name,file,cue)=>`<div class="demoitem"><b>${esc(name)}</b><p class="muted">${esc(cue)}</p><div class="figwrap videmo"><video class="demovid" src="${file}" playsinline controls preload="metadata" aria-label="Woman doing ${esc(name)}"></video></div></div>`;
+  const groups=[
+    ['Glutes',[['Hip Thrust','demos/thrust.mp4','Upper back on the couch. Drive the hips up.'],['Romanian Deadlift','demos/rdl.mp4','Hips back, flat back, then stand tall.'],['Bulgarian Split Squat','demos/split.mp4','Rear foot up. Lower straight down.'],['Side-Lying Hip Abduction','demos/abduction.mp4','Lift the top leg up and slightly back.'],['Band Hip Abduction','demos/sidekick.mp4','Sweep the banded leg out to the side.']]],
+    ['Upper body',[['Incline Push-up','demos/push.mp4','Hands on a bench. Body in one line.'],['Supported One-Arm Row','demos/row.mp4','Flat back. Pull toward the hip.'],['Lateral Raise','demos/raise.mp4','Lift the arms out to shoulder height.'],['Biceps Curl','demos/curl.mp4','Elbow stays at your side.'],['Band Triceps Pressdown','demos/triceps.mp4','Elbows pinned. Straighten the arms.']]],
+    ['Core',[['Dead Bug','demos/bug.mp4','Lower back stays down.'],['Side Plank','demos/plank.mp4','Hips up in one straight line.']]],
+    ['Stretches',STRETCH.map((x,i)=>[x[1],STRETCH_CLIP[i],x[4][0]])]
+  ];
+  $('#v-demos').innerHTML=`<div class="studio-intro"><div class="studio-kicker">EVERY MOVE</div><h2>Demos</h2><p>A woman doing every workout and every stretch. Tap play.</p></div>`+groups.map(([t,items])=>`<div class="card" style="display:grid;gap:14px"><div class="eyebrow">${t}</div>${items.map(it=>item(it[0],it[1],it[2])).join('')}</div>`).join('');
+}
 const STRETCH_HOLD=[30,40,50,60];
 const stretchOpen=()=>{const e=$('#stretchP');return !!e&&!e.hidden};
 function stretchSteps(){const s=seasonOf(S.week),h=STRETCH_HOLD[s],out=[];
@@ -2342,10 +2538,9 @@ function renderStretchCard(){const el=$('#stretchCard');if(!el)return;const st=s
 let stIdx=0,stLeft=0,stT=null,stPaused=false,stList=[];
 function stShow(){const st=stList[stIdx],x=STRETCH[st.i],s=seasonOf(S.week);
   stLeft=st.sec;$('#stCount').textContent=`${stIdx+1} of ${stList.length}`;$('#stPct').textContent=Math.round(stIdx/stList.length*100)+'%';$('#stBar').style.width=(stIdx/stList.length*100)+'%';
-  $('#stBody').innerHTML=`<span class="stBig">${x[0]}</span><h2>${x[1]}</h2>${st.side?`<span class="stSide">${st.side}</span>`:''}<div class="stVer">${x[6][s]}</div>
+  $('#stBody').innerHTML=`<div class="figwrap videmo"><video class="demovid" src="${STRETCH_CLIP[st.i]}" playsinline loop muted autoplay controls preload="auto" aria-label="Woman doing ${esc(x[1])}"></video></div><h2>${esc(x[1])}</h2>${st.side?`<span class="stSide">${st.side}</span>`:''}<div class="stVer">${x[6][s]}</div>
    <div class="stRing"><svg width="150" height="150"><circle class="tr" cx="75" cy="75" r="64"/><circle class="br" id="stArc" cx="75" cy="75" r="64" stroke-dasharray="402.1" stroke-dashoffset="0"/></svg><b id="stSec">${x[3]==='reps'?'⟳':stLeft}</b></div>
-   <p class="stHow">${x[4][0]}${x[3]==='reps'?' Take about a minute.':' Breathe slowly. A stretch should feel strong, never sharp.'}</p>
-   <a class="vid" href="https://www.youtube.com/results?search_query=${encodeURIComponent(x[5])}" target="_blank" rel="noopener noreferrer"><span>▶</span> Watch a video demo</a>`;
+   <p class="stHow">${x[4][0]}${x[3]==='reps'?' Take about a minute.':' Breathe slowly. A stretch should feel strong, never sharp.'}</p>`;
   stPaused=false;$('#stPause').textContent='Pause';$('#stSkip').textContent=stIdx===stList.length-1?'Finish ✓':'Next ›';sfx('pop');stTick(true)}
 function stTick(first){clearTimeout(stT);if(!stretchOpen())return;const st=stList[stIdx];
   if(!first&&!stPaused)stLeft--;
@@ -2355,7 +2550,7 @@ function stTick(first){clearTimeout(stT);if(!stretchOpen())return;const st=stLis
   if(stLeft<=0){sfx('ding');buzz([40,30,40]);if(stIdx<stList.length-1){stIdx++;setTimeout(stShow,600)}else stFinish();return}
   stT=setTimeout(()=>stTick(false),1000)}
 function openStretch(){stList=stretchSteps();stIdx=0;$('#stretchP').hidden=false;document.body.classList.add('noscroll');stShow()}
-function closeStretch(){clearTimeout(stT);$('#stretchP').hidden=true;document.body.classList.remove('noscroll');renderStretchCard()}
+function closeStretch(){clearTimeout(stT);document.querySelectorAll('#stBody video').forEach(v=>v.pause());$('#stretchP').hidden=true;document.body.classList.remove('noscroll');renderStretchCard()}
 function stFinish(){clearTimeout(stT);S.stretchDays=S.stretchDays||[];const first=!S.stretchDays.includes(today());
   const worked=(S.doneDates||[]).some(o=>o.d===today());
   if(first)S.stretchDays.push(today());if(S.stretchDays.length>400)S.stretchDays=S.stretchDays.slice(-400);
@@ -2402,7 +2597,7 @@ boot().catch(e=>{console.error(e);if(window.HUSBAND_ONLY)try{openHus()}catch(_){
 <div class="upd" id="updBar" hidden><span>✨ Update ready. It installs after this workout.</span></div>
 <style>.upd{position:fixed;z-index:30;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:440px;background:var(--surface2);border:1px solid var(--mint);color:var(--fg);font-weight:700;font-size:13px;border-radius:14px;padding:10px 14px;text-align:center;box-shadow:0 10px 24px -12px #000}</style>
 <script>
-const APP_VERSION='67';
+const APP_VERSION='68';
 let swReg=null;
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{}));
 // Updates install by themselves: quietly reload with the new version, but never in the middle of a workout or pop-up.
